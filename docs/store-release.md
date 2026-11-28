@@ -195,3 +195,12 @@ ve cihazlar/web arasında eşitlendiği için giriş gerekçeli; inceleme notund
 - Google/Apple ile giriş eklenirse: Google eklendiği anda **Sign in with Apple** da zorunlu olur (4.8), bölüm 8'deki madde güncellenmeli
   ve App Privacy formu değişmez (yine ad + e-posta).
 
+
+## 10. E-posta (SMTP ve şablonlar, 2026-11-28)
+
+- SMTP: Gmail (`mesaikumbarasi.app@gmail.com`, uygulama şifresi), smtp.gmail.com:465, gönderen adı "Mesai Kumbarası".
+  Gmail sınırı günde ~500 e-posta; büyüyünce Resend/Brevo.
+- **Reset password** şablonundaki bağlantı `{{ .ConfirmationURL }}` DEĞİL, şu olmalı (her cihazda çalışır):
+  `{{ .SiteURL }}/reset-password?token_hash={{ .TokenHash }}&type=recovery`
+  (`{{ .ConfirmationURL }}` PKCE kodu verir; yalnızca isteğin yapıldığı tarayıcıda açılırsa çalışır.)
+- Confirm signup şablonu `{{ .ConfirmationURL }}` ile kalabilir: e-posta sunucu tarafında doğrulanır, sonra kullanıcı giriş yapar.
