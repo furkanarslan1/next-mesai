@@ -1,4 +1,4 @@
-# Mesai — mobil (Expo)
+# Mesai Kumbarası — mobil (Expo)
 
 Web ile aynı Supabase projesini ve aynı hesap mantığını (`@mesai/core`) kullanır. Yönetici paneli yalnızca web'dedir.
 

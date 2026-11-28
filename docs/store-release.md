@@ -29,8 +29,8 @@ konsoldaki güncel metne bir kez daha bakılmalı.
 - **Apple Developer Program** (yıllık 99 USD). Bireysel hesapta mağazada adın görünür.
 
 ### Karar verilmesi gerekenler
-- Mağaza adı. "Mesai" büyük ihtimalle App Store'da alınmıştır (App Store'da ad benzersiz olmalı).
-  Öneri: **"Mesai – Fazla Mesai Takip"** (30 karakter sınırı).
+- Mağaza adı: **"Mesai Kumbarası: Maaş Takibi"** (28/30 karakter; karar 2026-11-28). Ana ekranda "Mesai Kumbarası".
+  "Mesai" (MesAi) ve "Mesai Defteri" App Store'da dolu. App Store Connect'te kayıt açılır açılmaz adı ayır.
 - Destek e-postası ve geliştirici adı (yasal sayfalarda ve mağazada aynı olmalı).
 - Veritabanı bölgesi (aşağıda "Açık riskler").
 
@@ -48,10 +48,10 @@ konsoldaki güncel metne bir kez daha bakılmalı.
 **Kısa açıklama (Play, 80 karakter):**
 Fazla mesaini, iznini ve kazancını kolayca takip et; ay sonu maaşını önceden gör.
 
-**Alt başlık (App Store, 30 karakter):** Mesai, izin ve maaş takibi
+**Alt başlık (App Store, 30 karakter):** Fazla mesai, izin ve bordro
 
 **Uzun açıklama:**
-Mesai, fazla mesaini tek dokunuşla kaydetmen ve ay sonunda ne kadar kazanacağını önceden görmen için tasarlandı.
+Mesai Kumbarası, fazla mesaini tek dokunuşla kaydetmen ve ay sonunda ne kadar kazanacağını önceden görmen için tasarlandı.
 
 • Tek dokunuşla mesai: sık yaptığın saatleri kısayol yap ya da çıkış saatinle otomatik hesaplat.
 • Doğru ücret: hafta içi, pazar ve resmi tatil oranları, maaşa dahil mesai, raporlu gün düşümü.
@@ -67,7 +67,7 @@ Mesai, fazla mesaini tek dokunuşla kaydetmen ve ay sonunda ne kadar kazanacağ�
 Hesaplamalar bilgi amaçlıdır; resmi bordron esastır.
 
 **Anahtar kelimeler (App Store, 100 karakter):**
-mesai,fazla mesai,puantaj,maaş,bordro,izin,vardiya,brüt net,çalışma saati,hesaplama
+mesai defteri,fazla mesai,puantaj,bordro,izin,vardiya,brüt net,çalışma saati,hesaplama,kumbara
 
 **Kategori:** Verimlilik (Productivity); ikincil: Finans
 **Destek URL'si:** https://next-mesai.vercel.app/support (iletişim + sık sorulanlar)
@@ -101,7 +101,7 @@ mesai,fazla mesai,puantaj,maaş,bordro,izin,vardiya,brüt net,çalışma saati,h
   - Financial Info → **Other Financial Info**
   - User Content → **Other User Content**
 - İnceleme notu (App Review Information → Notes), taslak:
-  > Mesai, çalışanların fazla mesai, izin ve kazançlarını takip ettiği kişisel bir araçtır. Giriş için demo
+  > Mesai Kumbarası, çalışanların fazla mesai, izin ve kazançlarını takip ettiği kişisel bir araçtır. Giriş için demo
   > hesap aşağıdadır. Hesap silme: Ayarlar → Hesap → Hesabı sil. Yönetici paneli yalnızca web sitesindedir;
   > mobil uygulama çalışanlar içindir. Uygulama içi satın alma yoktur.
 - Yaş derecelendirmesi anketi: hepsine "Yok" → en düşük derece.

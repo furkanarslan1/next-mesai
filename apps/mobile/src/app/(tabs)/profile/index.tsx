@@ -87,7 +87,7 @@ export default function SettingsScreen() {
           <SettingsRow icon={FileText} color="#6b7d8f" label="Kullanım koşulları" chevron onPress={() => openLegal("terms")} />
         </SettingsGroup>
 
-        <Txt muted style={{ paddingBottom: 8, textAlign: "center", fontSize: 13 }}>Mesai · verilerin yalnızca senin hesabında saklanır</Txt>
+        <Txt muted style={{ paddingBottom: 8, textAlign: "center", fontSize: 13 }}>Mesai Kumbarası · verilerin yalnızca senin hesabında saklanır</Txt>
       </View>
     </Screen>
   );

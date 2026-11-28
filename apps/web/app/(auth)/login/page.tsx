@@ -87,7 +87,7 @@ export default function LoginPage() {
         <div className="glass mx-auto mb-4 grid size-16 place-items-center text-primary">
           <Clock className="size-8" />
         </div>
-        <h1 className="text-3xl font-bold tracking-tight">Mesai</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Mesai Kumbarası</h1>
         <p className="text-muted-foreground">Mesaini, hedefini ve gelirini tek yerde takip et.</p>
       </div>
       <Card>

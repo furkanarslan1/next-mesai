@@ -146,7 +146,7 @@ export function Onboarding() {
 
   return (
     <Modal visible={!done} animationType="fade" onRequestClose={finish} statusBarTranslucent navigationBarTranslucent>
-      <View accessibilityViewIsModal accessibilityLabel="Mesai'ye hoş geldin"
+      <View accessibilityViewIsModal accessibilityLabel="Mesai Kumbarası'na hoş geldin"
         style={{ flex: 1, backgroundColor: c.background, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }}>
         <View style={{ flexDirection: "row", justifyContent: "flex-end", paddingHorizontal: 20 }}>
           <Pressable onPress={finish} hitSlop={8} style={({ pressed }) => ({ height: 40, paddingHorizontal: 8, justifyContent: "center", opacity: pressed ? 0.5 : 1 })}>
