@@ -34,7 +34,7 @@ export function BottomNav() {
         <div className="mb-4 flex items-center gap-2.5 px-2 pt-1">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icons/icon-192.png" alt="" className="size-9 rounded-[0.6rem] shadow-sm" />
-          <span className="text-lg font-bold tracking-tight">Mesai</span>
+          <span className="text-lg leading-tight font-bold tracking-tight">Mesai Kumbarası</span>
         </div>
         {items.map(({ href, label, icon: Icon }) => (
           <Link key={href} href={href} transitionTypes={["nav-tab"]} aria-current={isActive(href) ? "page" : undefined}

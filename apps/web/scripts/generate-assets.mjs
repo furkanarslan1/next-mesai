@@ -55,7 +55,7 @@ function splash(w, h_) {
   const s = Math.min(w, h_) * 0.3;
   return h("div", { style: { width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: `linear-gradient(170deg, ${NAVY_A}, ${NAVY_B})` } },
     h("img", { src: markUri, width: s, height: s }),
-    h("div", { style: { marginTop: s * 0.18, fontSize: s * 0.26, fontWeight: 700, color: MINT, letterSpacing: -1 } }, "Mesai"));
+    h("div", { style: { marginTop: s * 0.18, fontSize: s * 0.26, fontWeight: 700, color: MINT, letterSpacing: -1 } }, "Mesai Kumbarası"));
 }
 
 // [cihaz genişliği, yüksekliği (pt), piksel oranı]

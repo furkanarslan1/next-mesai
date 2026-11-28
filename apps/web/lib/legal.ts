@@ -4,7 +4,7 @@
  * TODO(yayın öncesi): OWNER ve EMAIL doldurulmalı.
  */
 export const LEGAL = {
-  app: "Mesai",
+  app: "Mesai Kumbarası",
   owner: "[Geliştirici adı soyadı]",
   email: "[destek e-postası]",
   site: "https://next-mesai.vercel.app",

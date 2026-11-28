@@ -80,7 +80,7 @@ export default function SettingsPage() {
           <SettingsRow href="/terms" icon={FileText} color="#6b7d8f" label="Kullanım koşulları" />
         </SettingsGroup>
 
-        <p className="pb-2 text-center text-[13px] text-muted-foreground">Mesai · verilerin yalnızca senin hesabında saklanır</p>
+        <p className="pb-2 text-center text-[13px] text-muted-foreground">Mesai Kumbarası · verilerin yalnızca senin hesabında saklanır</p>
       </div>
     </Page>
   );
