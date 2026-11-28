@@ -166,7 +166,7 @@ Kodda tamam:
       sürüm başına bir kez, en az 120 gün arayla (`@mesai/core/review`). TestFlight'ta pencere çıkmaz (normal).
 
 Senin yapacakların (sırayla):
-- [ ] `apps/web/lib/legal.ts` → **owner** (ad soyad) ve **email** (destek e-postası). Yer tutucu metinle inceleme reddedilir (2.1).
+- [x] `apps/web/lib/legal.ts`: owner **Furkan Arslan**, destek **mesaikumbarasi.app@gmail.com** (2026-11-28). Mağazadaki iletişim e-postası da bu olmalı.
 - [ ] Apple Developer Program üyeliği.
 - [ ] Frankfurt Supabase projesi + migration 0001-0017 + EAS production env.
 - [ ] Şifremi unuttum için SMTP (Gmail uygulama şifresi ya da kendi alan adıyla Resend) ve Supabase Redirect URL'leri.
