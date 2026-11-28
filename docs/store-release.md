@@ -29,7 +29,8 @@ konsoldaki güncel metne bir kez daha bakılmalı.
 - **Apple Developer Program** (yıllık 99 USD). Bireysel hesapta mağazada adın görünür.
 
 ### Karar verilmesi gerekenler
-- Mağaza adı: **"Mesai Kumbarası: Maaş Takibi"** (28/30 karakter; karar 2026-11-28). Ana ekranda "Mesai Kumbarası".
+- Mağaza adı: **"Mesai Kumbarası: Maaş Takibi"** (28/30 karakter; karar 2026-11-28). Ana ekranda (cihazdaki ad, app.json `name`) yalnızca **"Mesai"**: uzun ad iOS'ta "Mesai Kumb…" diye kesiliyordu;
+  mağaza adının ilk kelimesi olduğu için 2.3.8 (ad uyumu) açısından sorun değil. Mağaza adı App Store Connect'te ayrıca girilir.
   "Mesai" (MesAi) ve "Mesai Defteri" App Store'da dolu. App Store Connect'te kayıt açılır açılmaz adı ayır.
 - Destek e-postası ve geliştirici adı (yasal sayfalarda ve mağazada aynı olmalı).
 - Veritabanı bölgesi (aşağıda "Açık riskler").
