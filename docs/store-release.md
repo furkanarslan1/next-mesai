@@ -151,6 +151,16 @@ Kodda tamam:
       hitSlop ile en az 44 pt dokunma alanı; büyük yazı 1,35 kata kadar (`FONT_SCALE_MAX`). App Store "Accessibility"
       bölümünde **VoiceOver** ve **Karanlık mod** işaretlenebilir; "Larger Text" (%200) iddia edilmemeli.
       Ekran boyutları denendi: 360×800, 375×667 (SE), 393×852, 440×956.
+- [x] İnternet yokken (2026-11-28): çökme yok; üstte kalıcı "İnternet yok · son kayıtlı veriler gösteriliyor" bandı +
+      "Tekrar dene" (15 sn'de bir ve uygulama öne gelince kendiliğinden yeniden dener). Kayıt eklemek gibi işlemler
+      "İnternet bağlantısı yok" bildirimi verir. Telefonda saklanan son veri gösterilir (`mesai.cache`).
+- [x] Hesap formülü uygulamada (4.2/2.1): Ayarlar → Ücret ve hedef'te oranlar kullanıcı tarafından ayarlanır, saatlik
+      ücretler ve "Maaş − kesinti + mesai = toplam" gösterilir, altında "Mesai ücreti = saat × saatlik ücret × oran.
+      Hesaplamalar bilgi amaçlıdır; resmi bordron esastır." notu var (web + mobil).
+- [x] Uygulama ikonu (2026-11-28): mobil ikonlar artık Expo şablonu değil, web ile aynı marka işareti (hedef halkası +
+      ibre). `apps/web/scripts/generate-assets.mjs` hepsini üretir (iOS 1024 kare, Android adaptive katmanları, tek renk
+      tema/bildirim ikonu, açılış karosu). iOS ikonundaki alfa kanalını Expo derlemede kaldırır.
+- [x] Demo hesap scripti: `scripts/demo-account.mjs` (aşağıda).
 - [x] Puan isteği sistemin kendi penceresiyle (`expo-store-review`, 5.6.1): ön soru/teşvik yok; 10 mesai + 7 gün sonra,
       sürüm başına bir kez, en az 120 gün arayla (`@mesai/core/review`). TestFlight'ta pencere çıkmaz (normal).
 
@@ -160,6 +170,9 @@ Senin yapacakların (sırayla):
 - [ ] Frankfurt Supabase projesi + migration 0001-0017 + EAS production env.
 - [ ] Şifremi unuttum için SMTP (Gmail uygulama şifresi ya da kendi alan adıyla Resend) ve Supabase Redirect URL'leri.
 - [ ] Canlı veritabanında **örnek verili demo hesap** (inceleme ekibi giriş yapabilmeli; bilgiler yalnızca App Review Information'a).
+      Kökte: `DEMO_REF=<canlı ref> DEMO_EMAIL=... DEMO_PASSWORD='...' SUPABASE_SERVICE_ROLE_KEY=... node scripts/demo-account.mjs`
+      (hedef `apps/web/.env.local`'deki proje; son 3 ay mesai/izin/rapor + gelir-gider yazar, tekrar çalıştırılabilir;
+      hesap açıldıktan sonra service role gerekmez). İnceleme ayında da veri olsun diye göndermeden hemen önce bir kez daha çalıştır.
 - [ ] App Store adı (benzersiz olmalı), ekran görüntüleri (6,9").
 - [ ] **AB Dijital Hizmetler Yasası (DSA) "trader" beyanı:** AB'de yayınlanırsa sorulur; "trader" isen adres/telefon
       mağazada herkese açık görünür. İstemiyorsan ilk sürümü yalnızca **Türkiye**'de yayınla.
@@ -167,3 +180,17 @@ Senin yapacakların (sırayla):
 
 Bilinen risk: Apple 5.1.1 "hesap gerektirmeyen özellikler için giriş zorunlu tutulmamalı" der. Mesai verisi hesaba bağlı
 ve cihazlar/web arasında eşitlendiği için giriş gerekçeli; inceleme notunda bu açıkça yazılmalı (bölüm 5'teki not).
+
+## 9. Gönderim günü (PDF kontrol listesinden, 2026-11-28)
+
+- Xcode 26 / iOS 26 SDK şartı: EAS bulut derlemesi Expo SDK 58 için Xcode 26 imajını kullanır; Mac'te Xcode gerekmez.
+  Build loglarında "Xcode 26.x" satırına bir kez bak.
+- Version `1.0.0` (app.json), build numarası EAS'ta uzaktan otomatik artar (`appVersionSource: remote`, `autoIncrement`).
+- Gerçek iPhone testi: TestFlight build'iyle baştan sona (kayıt → kısayolla mesai → takvim → rapor dışa aktarma →
+  bildirim izni → uçak modunda açılış → hesap silme). Simülatör yetmez.
+- Yayın seçeneği: **elle yayınla** (Manually release) önerilir; onay gelince sen basarsın.
+- Lansman tarihinden en az 1 hafta önce gönder.
+- Ücretli uygulama / IAP yok → Paid Apps sözleşmesi ve banka bilgisi gerekmez (Free Apps sözleşmesi yeterli).
+- Google/Apple ile giriş eklenirse: Google eklendiği anda **Sign in with Apple** da zorunlu olur (4.8), bölüm 8'deki madde güncellenmeli
+  ve App Privacy formu değişmez (yine ad + e-posta).
+

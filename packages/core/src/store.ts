@@ -330,6 +330,23 @@ export function retain(ids: string[]): () => void {
   return () => ids.forEach((i) => { const n = (active.get(i) ?? 1) - 1; if (n <= 0) active.delete(i); else active.set(i, n); });
 }
 
+/**
+ * Bağlantı geri gelince: hiç yüklenememiş (çevrimdışı açılış) ya da süresi dolmuş temel dilimler ve ekrandaki aylar
+ * yeniden istenir. Taze olanlara dokunulmaz.
+ */
+export function retryLoads() {
+  load.profile();
+  load.settings();
+  load.shortcuts();
+  load.totalHours();
+  const ek = activeKeys("e:");
+  if (ek.length) load.entriesRange(ek);
+  const fk = activeKeys("f:");
+  if (fk.length) load.financeRange(fk);
+  if (state.payslips) load.payslips();
+  if (state.links) load.links();
+}
+
 /** Uygulamaya dönülünce yüklü dilimlerden yalnızca süresi dolanlar arka planda yenilenir. */
 export function revalidateStale() {
   if (state.profile) load.profile();

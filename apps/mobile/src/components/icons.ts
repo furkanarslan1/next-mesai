@@ -24,6 +24,7 @@ export { default as Clock } from "lucide-react-native/icons/clock";
 export { default as Coffee } from "lucide-react-native/icons/coffee";
 export { default as DatabaseBackup } from "lucide-react-native/icons/database-backup";
 export { default as Download } from "lucide-react-native/icons/download";
+export { default as WifiOff } from "lucide-react-native/icons/wifi-off";
 export { default as FileJson } from "lucide-react-native/icons/file-braces";
 export { default as FileSpreadsheet } from "lucide-react-native/icons/file-spreadsheet";
 export { default as FileText } from "lucide-react-native/icons/file-text";
