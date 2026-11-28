@@ -171,9 +171,9 @@ Senin yapacakların (sırayla):
 - [ ] Frankfurt Supabase projesi + migration 0001-0017 + EAS production env.
 - [ ] Şifremi unuttum için SMTP (Gmail uygulama şifresi ya da kendi alan adıyla Resend) ve Supabase Redirect URL'leri.
 - [ ] Canlı veritabanında **örnek verili demo hesap** (inceleme ekibi giriş yapabilmeli; bilgiler yalnızca App Review Information'a).
-      Kökte: `DEMO_REF=<canlı ref> DEMO_EMAIL=... DEMO_PASSWORD='...' SUPABASE_SERVICE_ROLE_KEY=... node scripts/demo-account.mjs`
-      (hedef `apps/web/.env.local`'deki proje; son 3 ay mesai/izin/rapor + gelir-gider yazar, tekrar çalıştırılabilir;
-      hesap açıldıktan sonra service role gerekmez). İnceleme ayında da veri olsun diye göndermeden hemen önce bir kez daha çalıştır.
+      Hesabı panelden aç (Authentication → Users → Add user, Auto confirm), sonra kökte:
+      `DEMO_REF=cmcrclhwawadhwwswubp DEMO_URL=https://cmcrclhwawadhwwswubp.supabase.co DEMO_KEY=<publishable> DEMO_EMAIL=... DEMO_PASSWORD='...' node scripts/demo-account.mjs`
+      (ad, ayarlar, kısayollar, son 3 ay mesai/izin/rapor + gelir-gider; tekrar çalıştırılabilir; gizli anahtar gerekmez). İnceleme ayında da veri olsun diye göndermeden hemen önce bir kez daha çalıştır.
 - [ ] App Store adı (benzersiz olmalı), ekran görüntüleri (6,9").
 - [ ] **AB Dijital Hizmetler Yasası (DSA) "trader" beyanı:** AB'de yayınlanırsa sorulur; "trader" isen adres/telefon
       mağazada herkese açık görünür. İstemiyorsan ilk sürümü yalnızca **Türkiye**'de yayınla.

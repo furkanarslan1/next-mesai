@@ -1,19 +1,21 @@
 // App Store / Google Play inceleme ekibi için örnek verili demo hesap.
 //
-// Kullanım (kök dizinde):
-//   DEMO_REF=<proje ref> DEMO_EMAIL=demo@... DEMO_PASSWORD='...' SUPABASE_SERVICE_ROLE_KEY=... node scripts/demo-account.mjs
+// Önerilen yol (gizli anahtar gerekmez):
+//   1. Supabase paneli → Authentication → Users → Add user (Auto confirm user işaretli) ile demo hesabı aç.
+//   2. Kökte: DEMO_REF=<ref> DEMO_EMAIL=demo@... DEMO_PASSWORD='...' node scripts/demo-account.mjs
 //
-// - Hedef proje apps/web/.env.local'deki NEXT_PUBLIC_SUPABASE_URL'dir; yanlış projeye gitmesin diye DEMO_REF eşleşmeli.
-// - Hesap yoksa service role anahtarıyla e-postası doğrulanmış olarak açılır (normal kayıt tetikleyicisi ayarları yazar).
-//   Hesap varsa service role gerekmez. Anahtar hiçbir yere kaydedilmez.
+// - Hedef proje varsayılan olarak apps/web/.env.local'deki projedir; başka proje için DEMO_URL ve DEMO_KEY (publishable,
+//   gizli değil) verilir. Yanlış projeye gitmesin diye DEMO_REF adresle eşleşmeli.
+// - Ad, maaş/ücret/hedef ayarları ve kısayollar her çalıştırmada örnek değerlere çekilir (panelden açılan hesapta boştur).
+// - Hesap yoksa ve SUPABASE_SERVICE_ROLE_KEY verildiyse hesap burada da açılabilir (isteğe bağlı; anahtar kaydedilmez).
 // - Her çalıştırmada demo hesabın mesai ve gelir-gider kayıtları silinip son 3 ay için yeniden yazılır (tekrar çalıştırılabilir).
 // - Kimlik bilgileri yalnızca App Store Connect → App Review Information'a (ve Play → Uygulama erişimi) yazılır.
 import { readFileSync } from "node:fs";
 
 const env = readFileSync(new URL("../apps/web/.env.local", import.meta.url), "utf8");
 const get = (k) => env.match(new RegExp(`^${k}=(.*)$`, "m"))?.[1].trim().replace(/^["']|["']$/g, "");
-const URL_ = get("NEXT_PUBLIC_SUPABASE_URL");
-const KEY = get("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
+const URL_ = process.env.DEMO_URL ?? get("NEXT_PUBLIC_SUPABASE_URL");
+const KEY = process.env.DEMO_KEY ?? get("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
 const { DEMO_REF, DEMO_EMAIL, DEMO_PASSWORD, SUPABASE_SERVICE_ROLE_KEY } = process.env;
 if (!DEMO_REF || !URL_?.includes(`${DEMO_REF}.supabase.co`)) throw new Error(`DEMO_REF (${DEMO_REF}) .env.local'deki projeyle eşleşmiyor: ${URL_}`);
 if (!DEMO_EMAIL || !DEMO_PASSWORD) throw new Error("DEMO_EMAIL ve DEMO_PASSWORD gerekli");
@@ -57,8 +59,20 @@ try {
 const token = session.access_token;
 const uid = session.user.id;
 
-// Ödeme günü ayrı sütun (0015), kayıt formunda yok
-await call(`/rest/v1/user_settings?user_id=eq.${uid}`, { token, method: "PATCH", body: { payday: 15 } });
+// Ad, ayarlar ve kısayollar: panelden açılan hesapta kayıt formu verisi yoktur, burada örnek değerlere çekilir
+await call(`/rest/v1/profiles?id=eq.${uid}`, { token, method: "PATCH", body: { full_name: META.full_name } });
+await call(`/rest/v1/user_settings?user_id=eq.${uid}`, { token, method: "PATCH", body: {
+  monthly_salary: META.monthly_salary, base_hourly_rate: META.hourly_rate,
+  hourly_rate: Math.round(META.hourly_rate * META.weekday_percent) / 100,
+  weekday_percent: META.weekday_percent, sunday_percent: META.sunday_percent, holiday_percent: META.holiday_percent,
+  included_overtime_hours: META.included_overtime_hours, daily_hours: META.daily_hours, has_shift: META.has_shift,
+  work_start: META.work_start, work_end: META.work_end, saturday_off: META.saturday_off,
+  sick_deducts_overtime: META.sick_deducts_overtime, goal_mode: META.goal_mode, monthly_goal_amount: META.monthly_goal_amount,
+  annual_leave_days: META.annual_leave_days, payday: 15,
+} });
+await call(`/rest/v1/shortcuts?user_id=eq.${uid}`, { token, method: "DELETE" });
+await call("/rest/v1/shortcuts", { token, method: "POST", headers: { prefer: "return=minimal" },
+  body: META.shortcut_hours.split(",").map((h, i) => ({ user_id: uid, label: `${h} saat`, hours: Number(h), sort: i + 1 })) });
 
 // Eski demo verisini temizle
 await call(`/rest/v1/entries?user_id=eq.${uid}`, { token, method: "DELETE" });
