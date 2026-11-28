@@ -3,6 +3,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { ConfirmHost } from "@/components/dialog";
+import { OfflineBanner } from "@/components/offline-banner";
 import { Toaster } from "@/components/toast";
 import { AuthProvider, useSession } from "@/lib/auth";
 import { useColors, useIsDark } from "@/theme";
@@ -35,6 +36,7 @@ export default function RootLayout() {
       <StatusBar style={dark ? "light" : "dark"} />
       <RootStack />
       <ConfirmHost />
+      <OfflineBanner />
       <Toaster />
     </AuthProvider>
   );

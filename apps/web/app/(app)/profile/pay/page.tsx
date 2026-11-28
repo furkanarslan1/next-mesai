@@ -156,6 +156,7 @@ function GoalView({ settings, today }: { settings: Settings; today: Date }) {
               <p className="text-sm text-muted-foreground">
                 Maaş {money(live.monthly_salary, live.currency)}{g.deduction > 0 && <> − kesinti {money(g.deduction, live.currency)}</>} + mesai {money(g.earned, live.currency)} = <b className="text-foreground">{money(g.income, live.currency)}</b>
               </p>
+              <p className="text-xs text-muted-foreground">Mesai ücreti = saat × saatlik ücret × oran. Hesaplamalar bilgi amaçlıdır; resmi bordron esastır.</p>
             </CardContent>
           </Card>
 

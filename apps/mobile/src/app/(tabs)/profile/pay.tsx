@@ -176,6 +176,7 @@ function PayForm({ settings }: { settings: Settings }) {
         <Txt muted style={{ fontSize: 14, lineHeight: 20 }}>
           Maaş {money(live.monthly_salary, live.currency)}{g.deduction > 0 ? ` − kesinti ${money(g.deduction, live.currency)}` : ""} + mesai {money(g.earned, live.currency)} = <Txt style={{ fontSize: 14, fontWeight: "700" }}>{money(g.income, live.currency)}</Txt>
         </Txt>
+        <Txt muted style={{ fontSize: 12, lineHeight: 16 }}>Mesai ücreti = saat × saatlik ücret × oran. Hesaplamalar bilgi amaçlıdır; resmi bordron esastır.</Txt>
       </Card>
       <GrossNetDialog open={grossOpen} onClose={() => setGrossOpen(false)} today={today}
         onApply={(net) => { set("monthly_salary", String(net).replace(".", ",")); toast.success("Net maaş yazıldı, kaydetmeyi unutma"); }} />
