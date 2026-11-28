@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Mesai Kumbarası",
-    short_name: "Mesai Kumbarası",
+    short_name: "Mesai",
     description: "Mesai, maaş ve gelir-gider takip uygulaması",
     start_url: "/",
     scope: "/",

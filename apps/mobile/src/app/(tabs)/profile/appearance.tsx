@@ -25,7 +25,7 @@ export default function AppearanceScreen() {
     setPrefs({ [key]: v } as Partial<Prefs>);
     if (!v) { if (key === "reminderOn") setPickHour(false); return; }
     if (!(await ensureNotificationPermission())) {
-      toast.info("Bildirim izni kapalı. Telefon ayarlarından Mesai Kumbarası için bildirimlere izin ver.", { duration: 6000, action: { label: "Ayarlar", onPress: () => { void Linking.openSettings(); } } });
+      toast.info("Bildirim izni kapalı. Telefon ayarlarından Mesai uygulaması için bildirimlere izin ver.", { duration: 6000, action: { label: "Ayarlar", onPress: () => { void Linking.openSettings(); } } });
     }
   }
 
