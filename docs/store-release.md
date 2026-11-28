@@ -125,7 +125,7 @@ Sıra (komutlar `apps/mobile` içinde):
 1. Apple Developer Program üyeliği (99 USD/yıl) onaylanmış olmalı.
 2. Canlı Supabase (Frankfurt) hazır ve EAS **production** ortamındaki `EXPO_PUBLIC_SUPABASE_URL` /
    `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` Frankfurt'a çevrilmiş olmalı (şu an Singapur deneme projesi!).
-3. `npx expo install --fix` (Expo yama sürümleri; 2026-11-26'da pnpm yeni sürümü yaşı nedeniyle beklettiği için yapılamadı).
+3. `npx expo install --fix`: 2026-11-28 yapıldı, expo-doctor 20/20.
 4. `npx eas-cli@latest build -p ios --profile production` → Apple girişi, bundle ID `com.furkanarslan.mesai` kaydı,
    sertifikalar otomatik. Build numarası uzaktan otomatik artar.
 5. `npx eas-cli@latest submit -p ios --latest` → App Store Connect'e yükler (uygulama kaydı yoksa oluşturur).
