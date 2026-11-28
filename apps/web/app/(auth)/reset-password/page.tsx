@@ -68,15 +68,15 @@ export default function ResetPasswordPage() {
     <main className="mx-auto flex min-h-svh w-full max-w-sm flex-col justify-center gap-6 p-5">
       <div className="text-center">
         <div className="glass mx-auto mb-4 grid size-16 place-items-center text-primary"><KeyRound className="size-8" /></div>
-        <h1 className="text-2xl font-bold tracking-tight">Yeni şifre belirle</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{status === "invalid" ? "Bağlantı geçersiz" : "Yeni şifre belirle"}</h1>
       </div>
       <Card>
         <CardContent>
           {status === "checking" && <p className="text-sm text-muted-foreground" aria-busy>Bağlantı doğrulanıyor…</p>}
           {status === "invalid" && (
             <div className="space-y-3 text-sm">
-              <p className="text-destructive">Bu bağlantı geçersiz ya da süresi dolmuş.</p>
-              <Button className="w-full" onClick={() => router.replace("/login")}>Girişe dön ve yeni bağlantı iste</Button>
+              <p className="text-destructive">Bu bağlantının süresi dolmuş ya da daha önce kullanılmış. Her yeni istek eski bağlantıları geçersiz yapar; e-postadaki en son bağlantıyı kullan.</p>
+              <Button className="w-full" onClick={() => router.replace("/login")}>Girişe dön</Button>
             </div>
           )}
           {status === "ready" && (

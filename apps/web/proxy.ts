@@ -19,6 +19,11 @@ export async function proxy(request: NextRequest) {
   );
   const { data } = await supabase.auth.getClaims();
   const path = request.nextUrl.pathname;
+  // Süresi dolmuş / kullanılmış e-posta bağlantısı (Supabase ?error_code=otp_expired ile Site URL'e döndürür):
+  // kullanıcı açıklamasız ana sayfaya ya da girişe düşmesin, bağlantı sayfası nedenini söyler.
+  if (request.nextUrl.searchParams.get("error_code") && !path.startsWith("/reset-password")) {
+    return NextResponse.redirect(new URL("/reset-password?error=link", request.url));
+  }
   const isAuthPage = path.startsWith("/login");
   // Şifre sıfırlama bağlantısı oturumsuz da, bağlantıdan sonra oturumlu da açılabilmeli
   if (path.startsWith("/reset-password")) return response;
