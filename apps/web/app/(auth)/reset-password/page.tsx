@@ -18,15 +18,25 @@ export default function ResetPasswordPage() {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
-  // E-postadaki bağlantı ?code=... ile gelir; oturuma çevrilince yeni şifre girilebilir.
-  // Mobil uygulamadan istenen bağlantı ise #access_token=...&refresh_token=... ile gelir (implicit akış).
+  // E-posta şablonundaki bağlantı ?token_hash=...&type=recovery ile gelir: kod burada doğrulanır, bu yüzden bağlantı
+  // isteğin yapıldığı tarayıcıdan bağımsız (telefondaki e-posta uygulamasından açılsa da) çalışır ve e-posta
+  // servislerinin bağlantıyı önceden açması tek kullanımlık kodu tüketmez (JS çalıştırmazlar).
+  // Eski biçimler de desteklenir: ?code=... (PKCE, aynı tarayıcı) ve #access_token=... (mobilin implicit akışı).
   useEffect(() => {
     const supabase = createClient();
-    const code = new URLSearchParams(window.location.search).get("code");
+    const query = new URLSearchParams(window.location.search);
+    const code = query.get("code");
+    const token_hash = query.get("token_hash");
     const hash = new URLSearchParams(window.location.hash.slice(1));
     const access_token = hash.get("access_token"), refresh_token = hash.get("refresh_token");
     (async () => {
-      if (access_token && refresh_token) {
+      // Süresi dolmuş/kullanılmış bağlantıda Supabase hatayı adreste döndürür
+      if (hash.get("error") || query.get("error")) return setStatus("invalid");
+      if (token_hash) {
+        const { error } = await supabase.auth.verifyOtp({ token_hash, type: "recovery" });
+        if (error) return setStatus("invalid");
+        window.history.replaceState(null, "", "/reset-password");
+      } else if (access_token && refresh_token) {
         const { error } = await supabase.auth.setSession({ access_token, refresh_token });
         if (error) return setStatus("invalid");
         window.history.replaceState(null, "", "/reset-password");
