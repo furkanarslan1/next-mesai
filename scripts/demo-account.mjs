@@ -101,7 +101,8 @@ for (let d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
   else if (day % 3 === 0) entries.push({ user_id: uid, work_date: date, type: "overtime", hours: 3 });
   else if (day % 2 === 0) entries.push({ user_id: uid, work_date: date, type: "overtime", hours: 2.5 });
 }
-await call("/rest/v1/entries", { token, method: "POST", body: entries, headers: { prefer: "return=minimal" } });
+// Toplu eklemede her satır aynı alanlara sahip olmalı (PostgREST PGRST102)
+await call("/rest/v1/entries", { token, method: "POST", body: entries.map((e) => ({ note: null, ...e })), headers: { prefer: "return=minimal" } });
 
 // Gelir-gider: sabit kira ve internet (tekrarlayan), her ay market/yakıt, bir ek gelir
 const finance = [
