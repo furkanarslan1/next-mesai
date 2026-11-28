@@ -45,6 +45,9 @@ export default function ResetPasswordPage() {
         if (error) return setStatus("invalid");
         window.history.replaceState(null, "", "/reset-password");
       }
+      // Yalnızca bu sayfada bağlantıyla doğrulandıysa form açılır: tarayıcıda başka bir hesabın (ör. demo) açık
+      // oturumu varken bağlantısız gelinirse o hesabın şifresini değiştirme formu gösterilmez.
+      if (!token_hash && !code && !(access_token && refresh_token)) return setStatus("invalid");
       const { data: { session } } = await supabase.auth.getSession();
       setStatus(session ? "ready" : "invalid");
     })();
