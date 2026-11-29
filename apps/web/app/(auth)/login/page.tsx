@@ -5,7 +5,7 @@ import { GoogleIcon } from "@/components/mesai/google-icon";
 import { authErrorText as trError } from "@mesai/core/auth";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Clock } from "lucide-react";
+import { BrandMark } from "@/components/mesai/brand-mark";
 import { createClient } from "@/lib/supabase/client";
 import { resetStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
@@ -86,8 +86,8 @@ export default function LoginPage() {
   return (
     <main className="mx-auto flex min-h-svh w-full max-w-sm flex-col justify-center gap-6 p-5">
       <div className="text-center">
-        <div className="glass mx-auto mb-4 grid size-16 place-items-center text-primary">
-          <Clock className="size-8" />
+        <div className="mx-auto mb-4 grid size-20 place-items-center rounded-[22.5%] bg-gradient-to-br from-[#1d2a44] to-[#0a1220] shadow-lg">
+          <BrandMark className="size-16" />
         </div>
         <h1 className="text-3xl font-bold tracking-tight">Mesai Kumbarası</h1>
         <p className="text-muted-foreground">Mesaini, hedefini ve gelirini tek yerde takip et.</p>
