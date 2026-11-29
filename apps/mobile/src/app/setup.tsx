@@ -7,6 +7,7 @@ import { KeyboardAvoidingView, Pressable, ScrollView, type ScrollViewInstance, V
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Clock } from "@/components/icons";
 import { Segmented } from "@/components/form";
+import { Onboarding } from "@/components/onboarding";
 import { PayStep, WorkStep } from "@/components/setup-steps";
 import { Button, Card, Field, Txt } from "@/components/ui";
 import { load, resetStore, useProfile } from "@/lib/store";
@@ -17,7 +18,7 @@ type Role = "employee" | "manager";
 const WEB = (process.env.EXPO_PUBLIC_WEB_URL ?? "next-mesai.vercel.app").replace(/^https?:\/\//, "").replace(/\/$/, "");
 
 /**
- * İlk girişten sonra kurulum: web'deki app/setup/page.tsx'in aynısı. Bitince profil yeniden okunur,
+ * İlk girişten sonra önce tanıtım (daha önce görülmediyse), sonra kurulum: web'deki app/setup/page.tsx'in aynısı. Bitince profil yeniden okunur,
  * kök düzen (setup_done = true) kendiliğinden sekmelere geçer.
  */
 export default function Setup() {
@@ -103,6 +104,8 @@ export default function Setup() {
             : link("Başka hesapla giriş yap", () => void signOut())}
         </Card>
       </ScrollView>
+      {/* Yeni kullanıcı önce tanıtımı görür (bir kez); ana sayfada tekrar açılmaz */}
+      <Onboarding />
     </KeyboardAvoidingView>
   );
 }

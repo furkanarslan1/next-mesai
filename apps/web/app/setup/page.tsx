@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { Clock } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { load, resetStore, useProfile } from "@/lib/store";
+import { Onboarding } from "@/components/mesai/onboarding";
 import { PayStep, WorkStep } from "@/components/mesai/setup-steps";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +19,7 @@ import { Card, CardContent } from "@/components/ui/card";
 type Role = "employee" | "manager";
 
 /**
- * İlk girişten sonra kurulum (Google/Apple ya da e-posta kaydı): rol ve ad, sonra çalışanlar için
+ * İlk girişten sonra önce tanıtım (daha önce görülmediyse), sonra kurulum (Google/Apple ya da e-posta kaydı): rol ve ad, sonra çalışanlar için
  * çalışma düzeni ile ücret ve hedef. Sonunda complete_setup bir kez çalışır; rol sonradan değiştirilemez.
  */
 export default function SetupPage() {
@@ -111,6 +112,8 @@ export default function SetupPage() {
           </form>
         </CardContent>
       </Card>
+      {/* Yeni kullanıcı önce tanıtımı görür (bir kez); ana sayfada tekrar açılmaz */}
+      <Onboarding />
     </main>
   );
 }
