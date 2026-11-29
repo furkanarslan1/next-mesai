@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Skeleton } from "@/components/skeleton";
 import { GrossNetDialog } from "@/components/gross-net";
 import { FormSection, NumberRow, PercentRow, Segmented, SwitchRow } from "@/components/form";
+import { HourlySuggestion } from "@/components/hourly-suggestion";
 import { toast } from "@/components/toast";
 import { Button, Card, Screen, Txt } from "@/components/ui";
 import { haptic } from "@/lib/haptics";
@@ -130,6 +131,7 @@ function PayForm({ settings }: { settings: Settings }) {
         footer={`Hafta içi ${rateText(f.weekday_percent)} · Pazar ${rateText(f.sunday_percent)} · Resmi tatil ${rateText(f.holiday_percent)}. Maaşa dahil saatlerin üstü bu ücretlerle eklenir.`}>
         <NumberRow label="Saatlik ücret (%100)" suffix="₺" hint="Bordrodaki “Ek. Mes. %100” ücreti"
           value={f.base_hourly_rate} onChange={(v) => set("base_hourly_rate", v)} />
+        <HourlySuggestion salary={f.monthly_salary} hourly={f.base_hourly_rate} onUse={(v) => set("base_hourly_rate", v)} />
         <PercentRow label="Hafta içi mesai" value={f.weekday_percent} onChange={(v) => set("weekday_percent", v)} />
         <PercentRow label="Pazar mesaisi" value={f.sunday_percent} onChange={(v) => set("sunday_percent", v)} />
         <PercentRow label="Resmi tatil mesaisi" value={f.holiday_percent} onChange={(v) => set("holiday_percent", v)} />

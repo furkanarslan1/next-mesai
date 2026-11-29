@@ -11,6 +11,20 @@ export function baseRate(s: Settings): number {
   const wd = (s.weekday_percent > 0 ? s.weekday_percent : 150) / 100;
   return s.hourly_rate > 0 ? s.hourly_rate / wd : 0;
 }
+/** Yasal aylık çalışma saati: haftalık 45 saat → ayda 225 saat (İş Kanunu; saatlik ücret = aylık ücret ÷ 225). */
+export const MONTHLY_LEGAL_HOURS = 225;
+
+/** Maaştan yaklaşık saatlik ücret (%100): saatlik ücretini bilmeyen kullanıcıya öneri. 0 = maaş yok. */
+export const hourlyFromSalary = (salary: number) => (salary > 0 ? Math.round((salary / MONTHLY_LEGAL_HOURS) * 100) / 100 : 0);
+
+/**
+ * Ana sayfa uyarısı: mesai kazancı hesaplanamıyor mu? null = sorun yok, "hourly" = maaş var ama saatlik ücret yok
+ * (maaştan önerilebilir), "all" = ikisi de yok.
+ */
+export function missingPay(s: Settings): null | "hourly" | "all" {
+  if (baseRate(s) > 0) return null;
+  return s.monthly_salary > 0 ? "hourly" : "all";
+}
 const isSunday = (date: string) => getDay(parseISO(date)) === 0;
 
 /** Bir mesai kaydının oranı (%): resmi tatil, pazar ya da hafta içi. */

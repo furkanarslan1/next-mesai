@@ -11,6 +11,7 @@ import { haptic } from "@/lib/haptics";
 import { Page } from "@/components/mesai/page";
 import type { Settings } from "@mesai/core/types";
 import { FormSection, NumberRow, PercentRow, Segmented, SwitchRow } from "@/components/mesai/ios-form";
+import { HourlySuggestion } from "@/components/mesai/hourly-suggestion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -115,6 +116,7 @@ function GoalView({ settings, today }: { settings: Settings; today: Date }) {
             footer={`Hafta içi ${rateText(f.weekday_percent)} · Pazar ${rateText(f.sunday_percent)} · Resmi tatil ${rateText(f.holiday_percent)}. Maaşa dahil saatlerin üstü bu ücretlerle eklenir.`}>
             <NumberRow label="Saatlik ücret (%100)" suffix="₺" hint="Bordrodaki “Ek. Mes. %100” ücreti"
               value={f.base_hourly_rate} onChange={(v) => set("base_hourly_rate", v)} />
+            <HourlySuggestion salary={f.monthly_salary} hourly={f.base_hourly_rate} onUse={(v) => set("base_hourly_rate", v)} />
             <PercentRow label="Hafta içi mesai" value={f.weekday_percent} onChange={(v) => set("weekday_percent", v)} />
             <PercentRow label="Pazar mesaisi" value={f.sunday_percent} onChange={(v) => set("sunday_percent", v)} />
             <PercentRow label="Resmi tatil mesaisi" value={f.holiday_percent} onChange={(v) => set("holiday_percent", v)} />

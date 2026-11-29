@@ -9,6 +9,7 @@ import { Pressable, View } from "react-native";
 import { FormSection, NumberRow, PercentRow, Segmented, SwitchRow } from "@/components/form";
 import { Txt } from "@/components/ui";
 import { HoursChips, WorkScheduleFields } from "@/components/work-schedule";
+import { HourlySuggestion } from "@/components/hourly-suggestion";
 import { alpha, radius, useColors } from "@/theme";
 
 /** Adım başlığı: "Adım 2 / 3" ve açıklama (web: StepTitle) */
@@ -70,6 +71,7 @@ export function PayStep({ pay, setPay, dailyHours }: StepProps & { dailyHours: n
       </FormSection>
       <FormSection tone="muted" title="Mesai ücreti">
         <NumberRow label="Saatlik ücret (%100)" suffix="₺" hint="Bordrodaki “Ek. Mes. %100” ücreti" value={pay.hourly_rate} onChange={(v) => set("hourly_rate", v)} />
+        <HourlySuggestion salary={pay.monthly_salary} hourly={pay.hourly_rate} onUse={(v) => set("hourly_rate", v)} />
         <PercentRow label="Hafta içi mesai" value={pay.weekday_percent} onChange={(v) => set("weekday_percent", v)} />
         <PercentRow label="Pazar mesaisi" value={pay.sunday_percent} onChange={(v) => set("sunday_percent", v)} />
         <PercentRow label="Resmi tatil mesaisi" value={pay.holiday_percent} onChange={(v) => set("holiday_percent", v)} />
