@@ -1,3 +1,5 @@
+// Hata raporlama en önce başlasın (açılıştaki hatalar da yakalansın)
+import { Sentry } from "@/lib/sentry";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -39,7 +41,7 @@ function RootStack() {
   );
 }
 
-export default function RootLayout() {
+function RootLayout() {
   // Ayarlar → Görünüm'de seçilen tema durum çubuğuna da uygulanır
   const dark = useIsDark();
   return (
@@ -52,3 +54,6 @@ export default function RootLayout() {
     </AuthProvider>
   );
 }
+
+// Yakalanmayan çökmeler Sentry'ye bildirilir
+export default Sentry.wrap(RootLayout);

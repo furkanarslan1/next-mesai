@@ -25,10 +25,15 @@ export default function PrivacyPage() {
         <li><b>Raporlu gün kayıtları (sağlık verisi):</b> yalnızca açık rıza verirsen; aşağıda ayrıca anlatılıyor.</li>
         <li><b>Ücret ve finans bilgileri:</b> maaşın, saatlik ücret ve oranların, aylık hedefin, maaş günün, girdiğin gelir/gider kalemleri ve bordro bilgileri.</li>
         <li><b>Yönetici bağlantısı:</b> bir yöneticiyle bağlantı kurarsan bağlantı durumu.</li>
+        <li>
+          <b>Hata raporları:</b> uygulama çökerse ya da bir hata olursa hatanın teknik ayrıntısı, hangi ekranda olduğu, cihaz/tarayıcı
+          modeli, işletim sistemi ve uygulama sürümü. Hata raporlarına kimliğin, e-postan, adın, IP adresin ve girdiğin kayıtlar
+          (mesai, ücret, notlar) <b>eklenmez</b>.
+        </li>
         <li><b>Onay kayıtları:</b> Kullanım Koşulları’nı hangi sürümde ve ne zaman kabul ettiğin, sağlık verisi için açık rızanın tarihi.</li>
       </ul>
       <p>
-        Reklam, analiz veya takip aracı kullanmıyoruz; konumunu, rehberini, fotoğraflarını ya da cihaz kimliklerini toplamıyoruz.
+        Reklam, kullanım analizi veya takip aracı kullanmıyoruz (yalnızca yukarıdaki hata raporlaması var); konumunu, rehberini, fotoğraflarını ya da cihaz kimliklerini toplamıyoruz.
         Verilerini satmıyor, reklam amacıyla kimseyle paylaşmıyoruz.
       </p>
 
@@ -48,11 +53,11 @@ export default function PrivacyPage() {
       <ul>
         <li>Hesabını oluşturmak, girişini sağlamak ve kayıtlarını cihazların arasında eşitlemek,</li>
         <li>mesai, kazanç, hedef ve raporlarını hesaplayıp göstermek,</li>
-        <li>destek taleplerine yanıt vermek ve hizmetin güvenliğini sağlamak.</li>
+        <li>destek taleplerine yanıt vermek, hizmetin güvenliğini sağlamak ve hataları tespit edip düzeltmek.</li>
       </ul>
       <p>
         Bu işleme, KVKK m. 5/2-c (bir sözleşmenin kurulması veya ifası: uygulamayı kullanman) ve m. 5/2-f (meşru menfaat:
-        hizmetin güvenliği) hukuki sebeplerine dayanır. Verilerin yalnızca bu amaçlar için kullanılır.
+        hizmetin güvenliği) hukuki sebeplerine dayanır; hata raporları da meşru menfaate (hizmetin çalışır durumda tutulması) dayanır. Verilerin yalnızca bu amaçlar için kullanılır.
       </p>
 
       <h2>Raporlu günler (sağlık verisi) ve açık rıza</h2>
@@ -85,7 +90,8 @@ export default function PrivacyPage() {
         <li><b>Supabase</b>: veritabanı ve kimlik doğrulama ({L.dataRegion}),</li>
         <li><b>Vercel</b>: web sitesinin barındırılması,</li>
         <li><b>Google</b>: Google ile giriş ve hesap e-postalarının (ör. şifre sıfırlama) gönderilmesi,</li>
-        <li><b>Expo</b>: mobil uygulama güncellemelerinin dağıtımı.</li>
+        <li><b>Expo</b>: mobil uygulama güncellemelerinin dağıtımı,</li>
+        <li><b>Sentry</b>: hata raporlama (Avrupa Birliği / Almanya bölgesi).</li>
       </ul>
       <p>
         Bu sağlayıcıların sunucuları Türkiye dışında bulunduğundan verilerin yurt dışına aktarılır. Sağlayıcılar verilerini
@@ -97,7 +103,8 @@ export default function PrivacyPage() {
       <p>
         Verilerin hesabın açık olduğu sürece saklanır. Hesabını sildiğinde tüm kayıtların (çalışma, ücret, gelir/gider,
         bordro, bağlantılar, onay kayıtları) <b>hemen ve kalıcı olarak</b> silinir. Sağlayıcının teknik yedeklerinde kısa bir süre daha
-        bulunabilir; bu yedekler süresi dolunca otomatik olarak silinir.
+        bulunabilir; bu yedekler süresi dolunca otomatik olarak silinir. Hata raporları kimliğine bağlı tutulmaz ve en fazla
+        90 gün sonra otomatik olarak silinir.
       </p>
 
       <h2>Hesabını ve verilerini silme</h2>
