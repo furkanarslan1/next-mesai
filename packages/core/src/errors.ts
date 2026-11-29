@@ -24,7 +24,8 @@ export function errorText(e: unknown, fallback = "İşlem başarısız, tekrar d
   if (/jwt|invalid refresh token|not authenticated|session.*(expired|missing)/.test(m)) return "Oturumun süresi doldu. Çıkış yapıp tekrar giriş yap.";
   if (code === "42501" || /row-level security|permission denied/.test(m)) return "Bu işlem için yetkin yok.";
   if (code === "23505" || /duplicate key|already exists/.test(m)) return "Bu kayıt zaten var.";
-  if (code === "23514" || /violates check constraint/.test(m)) return "Girilen değer geçersiz.";
+  if (/row_limit/.test(m)) return "Kayıt sınırına ulaşıldı. Eski kayıtları silip tekrar dene.";
+  if (code === "23514" || /violates check constraint/.test(m)) return "Girilen değer geçersiz (çok uzun ya da sınır dışı).";
   if (code === "23503" || /foreign key/.test(m)) return "İlişkili kayıt bulunamadı.";
   if (/rate limit|too many requests/.test(m) || code === "429") return "Çok fazla deneme yapıldı, biraz bekleyip tekrar dene.";
   if (/bad gateway|service unavailable|gateway timeout|internal server error|\b50[234]\b/.test(m)) return "Sunucuya şu an ulaşılamıyor, biraz sonra tekrar dene.";

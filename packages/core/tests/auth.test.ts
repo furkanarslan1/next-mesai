@@ -24,7 +24,12 @@ describe("kayıt verisi", () => {
   it("yönetici yalnızca ad ve rol gönderir", () => {
     expect(signupData({ ...base, role: "manager" })).toEqual({ full_name: "Ali Veli", role: "manager" });
   });
+  it("ad kırpılır ve 60 karakteri geçmez (veritabanı sınırı)", () => {
+    expect(signupData({ ...base, name: "  Ali Veli  ", role: "manager" }).full_name).toBe("Ali Veli");
+    expect(signupData({ ...base, name: "a".repeat(500), role: "manager" }).full_name).toHaveLength(60);
+  });
   it("auth hataları Türkçe", () => {
     expect(authErrorText("Invalid login credentials")).toBe("E-posta veya şifre hatalı.");
+    expect(authErrorText("Password should be at least 8 characters.")).toBe("Şifre en az 8 karakter olmalı.");
   });
 });

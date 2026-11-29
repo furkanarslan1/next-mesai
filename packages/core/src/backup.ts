@@ -6,6 +6,8 @@ const ENTRY_TYPES = ["overtime", "paid_leave", "unpaid_leave", "sick", "absent",
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object";
 const num = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const str = (v: unknown) => (typeof v === "string" ? v : null);
+/** Metin + uzunluk sınırı (veritabanı kısıtlarıyla aynı: 0019_data_limits); elle düzenlenmiş yedek geri yüklemeyi düşürmesin. */
+const clip = (v: unknown, max: number) => str(v)?.slice(0, max) ?? null;
 const date = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
 
 /** Yedeğe giren tablolar: çalışan tüm verisini, yönetici yalnızca bağlantılarını yedekler. */
@@ -71,16 +73,16 @@ export async function restoreBackup(supabase: SupabaseClient, text: string) {
   }
 
   const shortcuts = rows("shortcuts").filter((r) => num(r.hours) > 0 && num(r.hours) <= 24).map((r) => ({
-    id: str(r.id) ?? undefined, user_id: uid, label: str(r.label) ?? `${num(r.hours)} saat`, hours: num(r.hours),
+    id: str(r.id) ?? undefined, user_id: uid, label: clip(r.label, 30) || `${num(r.hours)} saat`, hours: num(r.hours),
     sort: num(r.sort), start_time: str(r.start_time), end_time: str(r.end_time),
   }));
   const entries = rows("entries").filter((r) => date(r.work_date) && ENTRY_TYPES.includes(String(r.type))).map((r) => ({
     id: str(r.id) ?? undefined, user_id: uid, work_date: date(r.work_date)!, type: r.type, hours: Math.min(24, num(r.hours)),
-    note: str(r.note), start_time: str(r.start_time), end_time: str(r.end_time),
+    note: clip(r.note, 200), start_time: str(r.start_time), end_time: str(r.end_time),
   }));
   const finance = rows("finance_items").filter((r) => date(r.month) && ["income", "expense"].includes(String(r.kind))).map((r) => ({
     id: str(r.id) ?? undefined, user_id: uid, month: date(r.month)!, kind: r.kind,
-    category: str(r.category) ?? "Diğer", amount: Math.max(0, num(r.amount)),
+    category: clip(r.category, 30) || "Diğer", amount: Math.max(0, num(r.amount)),
     ...("recurring" in r ? { spent_on: date(r.spent_on), recurring: r.recurring === true, ends_month: date(r.ends_month) } : {}),
   }));
 
@@ -96,7 +98,7 @@ export async function restoreBackup(supabase: SupabaseClient, text: string) {
   }
   // Bordrolar ay başına tektir (user_id + ay): aynı aya yeniden yükleme üzerine yazar
   const payslips = rows("payslips").filter((r) => date(r.month)).map((r) => ({
-    user_id: uid, month: date(r.month)!, paid_hours: Math.max(0, num(r.paid_hours)), paid_amount: Math.max(0, num(r.paid_amount)), note: str(r.note),
+    user_id: uid, month: date(r.month)!, paid_hours: Math.max(0, num(r.paid_hours)), paid_amount: Math.max(0, num(r.paid_amount)), note: clip(r.note, 200),
     // Ayrıntı alanları yalnızca yedekte varsa geri yüklenir (eski yedeklerle uyumlu)
     ...("net_paid" in r ? {
       unpaid_days: r.unpaid_days == null ? null : num(r.unpaid_days), sick_unpaid_days: r.sick_unpaid_days == null ? null : num(r.sick_unpaid_days),

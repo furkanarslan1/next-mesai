@@ -204,3 +204,18 @@ ve cihazlar/web arasında eşitlendiği için giriş gerekçeli; inceleme notund
   `{{ .SiteURL }}/reset-password?token_hash={{ .TokenHash }}&type=recovery`
   (`{{ .ConfirmationURL }}` PKCE kodu verir; yalnızca isteğin yapıldığı tarayıcıda açılırsa çalışır.)
 - Confirm signup şablonu `{{ .ConfirmationURL }}` ile kalabilir: e-posta sunucu tarafında doğrulanır, sonra kullanıcı giriş yapar.
+
+## 11. Güvenlik ve veri sınırları (2026-11-29)
+
+Kodda olanlar (`fix/data-limits`):
+- Migration **0019_data_limits**: ad ≤ 60, not ≤ 200, kategori/kısayol adı ≤ 30 karakter; JSON sütunlarına boyut sınırı;
+  kullanıcı başına satır sınırı (mesai/izin 20.000, gelir-gider 10.000, kısayol 20, bordro 600); kayıtta ad 60'a kırpılır.
+- Yeni şifre en az **8** karakter (kayıt, sıfırlama, değiştirme). Girişte eski 6 karakterli şifreler çalışmaya devam eder.
+- Web güvenlik başlıkları (`next.config.ts`, yalnız canlıda): X-Frame-Options, frame-ancestors, nosniff, Referrer-Policy, Permissions-Policy.
+
+Supabase panelinde (canlı proje) yapılacaklar:
+1. Migration 0019'u uygula (her zamanki `db push` komutu).
+2. Authentication → Sign In / Providers → Email → **Minimum password length: 8**.
+3. Authentication → Rate Limits: e-posta gönderimi saatte ~30 kalsın (Gmail günlük ~500 sınırı var);
+   giriş/kayıt ve doğrulama sınırlarını varsayılanda bırak.
+4. Authentication → Email → "Confirm email" açık kalmalı.

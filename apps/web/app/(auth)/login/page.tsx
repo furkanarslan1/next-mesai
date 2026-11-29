@@ -1,7 +1,7 @@
 "use client";
 
 import { InstallCard } from "@/components/mesai/install-card";
-import { authErrorText as trError, dailyHoursOf, DEFAULT_SCHEDULE, DEFAULT_SHORTCUT_HOURS, DEFAULT_SIGNUP_PAY, SIGNUP_STEPS, signupData, type SignupPay as Pay } from "@mesai/core/auth";
+import { authErrorText as trError, dailyHoursOf, DEFAULT_SCHEDULE, DEFAULT_SHORTCUT_HOURS, DEFAULT_SIGNUP_PAY, MAX_NAME, MIN_PASSWORD, SIGNUP_STEPS, signupData, type SignupPay as Pay } from "@mesai/core/auth";
 import { hrs } from "@mesai/core/calc";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -101,7 +101,7 @@ export default function LoginPage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="email">E-posta</Label>
-                  <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <Input id="email" type="email" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} />
                 </div>
               </>
             ) : mode === "up" && step === 2 && role === "employee" ? (
@@ -124,17 +124,17 @@ export default function LoginPage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="name">Ad Soyad</Label>
-                  <Input id="name" required value={name} onChange={(e) => setName(e.target.value)} />
+                  <Input id="name" required maxLength={MAX_NAME} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
                 </div>
               </>
             )}
             <div className="space-y-2">
               <Label htmlFor="email">E-posta</Label>
-              <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+              <Input id="email" type="email" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="pw">Şifre</Label>
-              <Input id="pw" type="password" minLength={6} required value={password} onChange={(e) => setPassword(e.target.value)} />
+              <Input id="pw" type="password" minLength={mode === "up" ? MIN_PASSWORD : undefined} maxLength={72} required value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
             </>
             )}

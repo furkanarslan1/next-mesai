@@ -13,7 +13,7 @@ export function authErrorText(message: string) {
   if (m.includes("invalid login credentials")) return "E-posta veya şifre hatalı.";
   if (m.includes("email not confirmed")) return "E-postan henüz doğrulanmamış. Gelen kutundaki bağlantıya tıkla.";
   if (m.includes("already registered") || m.includes("already been registered")) return "Bu e-posta ile zaten bir hesap var. Giriş yapmayı dene.";
-  if (m.includes("password should be at least")) return "Şifre en az 6 karakter olmalı.";
+  if (m.includes("password should be at least")) return `Şifre en az ${MIN_PASSWORD} karakter olmalı.`;
   if (m.includes("should be different from the old password")) return "Yeni şifre eskisiyle aynı olamaz.";
   if (m.includes("reauthentication")) return "Güvenlik için çıkış yapıp yeniden giriş yaptıktan sonra tekrar dene.";
   if (m.includes("rate limit") || m.includes("too many")) return "Çok fazla deneme yapıldı, biraz bekleyip tekrar dene.";
@@ -59,7 +59,7 @@ export function signupData({ name, role, sched, pay, shortcutHours }: {
   name: string; role: "employee" | "manager"; sched: WorkSchedule; pay: SignupPay; shortcutHours: number[];
 }) {
   return {
-    full_name: name, role,
+    full_name: name.trim().slice(0, MAX_NAME), role,
     ...(role === "employee" && {
       daily_hours: dailyHoursOf(sched) || 8, has_shift: sched.has_shift,
       shift_type: sched.has_shift ? sched.shift_type : "",
@@ -78,8 +78,11 @@ export function signupData({ name, role, sched, pay, shortcutHours }: {
   };
 }
 
-/** Şifre en az bu kadar karakter (Supabase varsayılanı; kayıt ve sıfırlama formlarıyla aynı). */
-export const MIN_PASSWORD = 6;
+/** Yeni şifre en az bu kadar karakter (kayıt, sıfırlama, değiştirme). Supabase panelindeki
+ * Authentication → Password → Minimum length ile aynı olmalı. Girişte uygulanmaz: eski 6 karakterli şifreler çalışmaya devam eder. */
+export const MIN_PASSWORD = 8;
+/** Ad Soyad en fazla (veritabanı kısıtı profiles_full_name_len ile aynı). */
+export const MAX_NAME = 60;
 
 /** Şifre değiştirme formu: sorun varsa Türkçe mesaj, yoksa null. */
 export function passwordChangeProblem(current: string, next: string, again: string): string | null {
