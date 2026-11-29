@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authErrorText, DEFAULT_SCHEDULE, DEFAULT_SIGNUP_PAY, signupData } from "../src/auth";
+import { authErrorText, completeSetup, DEFAULT_SCHEDULE, DEFAULT_SIGNUP_PAY, needsSetup, signupData } from "../src/auth";
 
 const base = { name: "Ali Veli", sched: DEFAULT_SCHEDULE, pay: DEFAULT_SIGNUP_PAY, shortcutHours: [2.5, 6.5] };
 
@@ -31,5 +31,24 @@ describe("kayıt verisi", () => {
   it("auth hataları Türkçe", () => {
     expect(authErrorText("Invalid login credentials")).toBe("E-posta veya şifre hatalı.");
     expect(authErrorText("Password should be at least 8 characters.")).toBe("Şifre en az 8 karakter olmalı.");
+  });
+});
+
+describe("kurulum ekranı", () => {
+  it("yalnızca setup_done === false olan profil kuruluma gider (eski önbellekte alan yok)", () => {
+    expect(needsSetup({ setup_done: false })).toBe(true);
+    expect(needsSetup({ setup_done: true })).toBe(false);
+    expect(needsSetup({})).toBe(false);
+    expect(needsSetup(null)).toBe(false);
+  });
+  it("complete_setup çağrısı ve hata metinleri", async () => {
+    const calls: unknown[] = [];
+    const ok = { rpc: (fn: string, args: unknown) => { calls.push([fn, args]); return Promise.resolve({ error: null }); } };
+    const data = signupData({ ...base, role: "employee" });
+    expect(await completeSetup(ok as never, data)).toBeNull();
+    expect(calls).toEqual([["complete_setup", { m: data }]]);
+    const fail = (message: string, code = "P0001") => ({ rpc: () => Promise.resolve({ error: { message, code } }) }) as never;
+    expect(await completeSetup(fail("setup_already_done"), data)).toBeNull();
+    expect(await completeSetup(fail("Failed to fetch", ""), data)).toMatch(/İnternet/);
   });
 });

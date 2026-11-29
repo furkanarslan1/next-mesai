@@ -219,3 +219,13 @@ Supabase panelinde (canlı proje) yapılacaklar:
 3. Authentication → Rate Limits: e-posta gönderimi saatte ~30 kalsın (Gmail günlük ~500 sınırı var);
    giriş/kayıt ve doğrulama sınırlarını varsayılanda bırak.
 4. Authentication → Email → "Confirm email" açık kalmalı.
+
+## 12. Kurulum ekranı (2026-11-29)
+
+Kayıt artık yalnızca hesap açar (e-posta + şifre; ileride Google/Apple). Rol, ad, çalışma düzeni, ücret ve hedef ilk girişten
+sonra **kurulum ekranında** sorulur (web `/setup`, mobil `setup.tsx`) ve `complete_setup()` ile bir kez kaydedilir.
+- Migration **0020_setup_screen**: `profiles.setup_done` (mevcut kullanıcılar true), `_apply_setup`, yeni `handle_new_user`,
+  `complete_setup` (rol yalnızca kurulumda seçilir, sonradan değişmez).
+- **Sıra önemli:** 0020'yi canlıya uygula, SONRA push et / `eas update` yap. Önce push edilirse uygulama çökmez
+  (eski sütunlarla okur) ama yeni kayıtlar kurulum ekranını görmeden varsayılan ayarlarla açılır.
+- Eski uygulama sürümleri (rol gönderen eski kayıt formu) çalışmaya devam eder; o kayıtlar kurulmuş sayılır.

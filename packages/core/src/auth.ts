@@ -2,6 +2,7 @@
  * Giriş/kayıt ortak parçaları (web ve mobil aynı): Supabase'in İngilizce auth hatalarının Türkçesi ve
  * iki adımlı kayıt formundan `user_metadata` (handle_new_user trigger'ı bunu user_settings'e yazar).
  */
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { hoursBetween } from "./calc";
 import { errorText } from "./errors";
 import { parsePositive } from "./num";
@@ -114,4 +115,19 @@ export async function changePassword(client: PasswordClient, email: string, curr
   }
   const { error } = await client.auth.updateUser({ password: next });
   return error ? authErrorText(error.message) : null;
+}
+
+/** İlk girişten sonra kurulum ekranı gösterilmeli mi (Google/Apple ya da yeni e-posta kaydı). */
+export const needsSetup = (p: { setup_done?: boolean } | null | undefined) => p?.setup_done === false;
+
+/**
+ * Kurulum ekranının sonunda rol, ad, çalışma düzeni, ücret ve hedefi kaydeder (`complete_setup`, yalnızca bir kez).
+ * Veri `signupData` biçiminde: eski kayıt formuyla aynı kurallarla yazılır. Hata varsa Türkçe mesaj, yoksa null.
+ */
+export async function completeSetup(client: Pick<SupabaseClient, "rpc">, data: ReturnType<typeof signupData>): Promise<string | null> {
+  const { error } = await client.rpc("complete_setup", { m: data });
+  if (!error) return null;
+  // Başka bir cihazda/sekmede zaten tamamlanmış: kullanıcı için sorun yok
+  if (error.message.includes("setup_already_done")) return null;
+  return errorText(error, "Kaydedilemedi, tekrar dene");
 }

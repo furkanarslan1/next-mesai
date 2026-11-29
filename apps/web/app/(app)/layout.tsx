@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { BottomNav } from "@/components/mesai/bottom-nav";
+import { SetupGate } from "@/components/mesai/setup-gate";
 import { Toaster } from "@/components/ui/sonner";
 
 // Kabuk tamamen statik: oturum zaten proxy.ts'te korunuyor, profil/rol istemci önbelleğinden geliyor.
@@ -13,6 +14,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
       {/* Geniş ekranda (xl+) kenar çubuğu sabit solda, içerik ekranın tam ortasında; Toaster flex kutusunun dışında: içindeki görünmez kutu da gap-6 boşluğu yiyordu ve içerik sola yaslanıyordu */}
       <Toaster />
+      <SetupGate />
     </>
   );
 }

@@ -5,7 +5,9 @@ import { useEffect } from "react";
 import { ConfirmHost } from "@/components/dialog";
 import { OfflineBanner } from "@/components/offline-banner";
 import { Toaster } from "@/components/toast";
+import { needsSetup } from "@mesai/core/auth";
 import { AuthProvider, useSession } from "@/lib/auth";
+import { load, useProfile } from "@/lib/store";
 import { useColors, useIsDark } from "@/theme";
 
 SplashScreen.preventAutoHideAsync();
@@ -13,13 +15,22 @@ SplashScreen.preventAutoHideAsync();
 function RootStack() {
   const session = useSession();
   const c = useColors();
+  // Kurulumu bitmemiş hesap (Google/Apple ya da yeni e-posta kaydı) önce kurulum ekranını görür
+  const profile = useProfile();
+  const setup = !!session && needsSetup(profile);
+  // Giriş yapılınca profil (setup_done) hemen okunsun; açılışta oturum yoksa ilk okuma boşa gitmişti
+  const uid = session?.user.id;
+  useEffect(() => { if (uid) void load.profile(); }, [uid]);
   // Oturum okunana kadar açılış ekranı kalır: giriş sayfası bir an görünüp kaybolmasın
   useEffect(() => { if (session !== undefined) SplashScreen.hideAsync(); }, [session]);
   if (session === undefined) return null;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.background } }}>
-      <Stack.Protected guard={!!session}>
+      <Stack.Protected guard={!!session && !setup}>
         <Stack.Screen name="(tabs)" />
+      </Stack.Protected>
+      <Stack.Protected guard={setup}>
+        <Stack.Screen name="setup" />
       </Stack.Protected>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="login" />

@@ -37,7 +37,7 @@ interface State {
 const COLS = {
   entries: "id,work_date,type,hours,note,start_time,end_time,shortcut_id",
   finance: "id,month,kind,category,amount,spent_on,recurring,ends_month",
-  profile: "id,full_name,role,invite_code",
+  profile: "id,full_name,role,invite_code,setup_done",
   shortcuts: "id,label,hours,sort,start_time,end_time",
 } as const;
 
@@ -194,7 +194,11 @@ export const load = {
     const supabase = createClient();
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) return;
-    const { data } = await supabase.from("profiles").select(COLS.profile).eq("id", session.user.id).single();
+    let { data, error } = await supabase.from("profiles").select(COLS.profile).eq("id", session.user.id).single();
+    // setup_done sütunu (migration 0020) henüz yoksa eski sütunlarla oku: uygulama migration'dan önce yayınlansa da açılsın
+    if (error && (error as { code?: string }).code === "42703") {
+      ({ data, error } = await supabase.from("profiles").select("id,full_name,role,invite_code").eq("id", session.user.id).single());
+    }
     if (ep === epoch && data) {
       touch("profile");
       set({ profile: data as Profile });
