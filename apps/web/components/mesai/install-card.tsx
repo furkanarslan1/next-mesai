@@ -10,7 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
  * Android uygulamasının (APK) indirme adresi (EAS preview derlemesi). Ortam değişkeni varsa o kullanılır,
  * "none" ise APK düğmesi gizlenir. Kod güncellemeleri EAS Update ile geldiği için yalnızca yeni derlemede değişir.
  */
-const DEFAULT_APK_URL = "https://expo.dev/artifacts/eas/zDiCwXX4hVeDcaJyY5CNDa37JBZIrJvFJtsJslyUNbA.apk";
+const DEFAULT_APK_URL = "https://expo.dev/artifacts/eas/zJ73OhfwMWSXIuAkk5uEIW7ogyZJZG1v1HTbzUflT-E.apk";
 const envApk = process.env.NEXT_PUBLIC_ANDROID_APK_URL;
 const APK_URL = envApk === "none" ? "" : envApk || DEFAULT_APK_URL;
 const noop = () => () => {};
