@@ -37,7 +37,7 @@ interface State {
 const COLS = {
   entries: "id,work_date,type,hours,note,start_time,end_time,shortcut_id",
   finance: "id,month,kind,category,amount,spent_on,recurring,ends_month",
-  profile: "id,full_name,role,invite_code,setup_done,health_consent_at",
+  profile: "id,full_name,role,invite_code,setup_done,health_consent_at,terms_version",
   shortcuts: "id,label,hours,sort,start_time,end_time",
 } as const;
 
@@ -412,6 +412,16 @@ async function ensureHealthConsent(rows: { type: string }[]) {
 }
 
 export const mutate = {
+  /** Kullanım Koşulları'nın verilen sürümünü kabul eder (sürüm ve tarih sunucuda saklanır). */
+  async acceptTerms(version: string) {
+    const { error } = await createClient().rpc("accept_terms", { version });
+    if (error) throw error;
+    if (state.profile) {
+      const profile = { ...state.profile, terms_version: version };
+      set({ profile });
+      config?.saveProfile?.(profile);
+    }
+  },
   /** Raporlu gün rızası: ver ya da geri çek. Geri çekilince sunucu raporlu kayıtları siler, önbellekten de düşülür. */
   async setHealthConsent(given: boolean) {
     const { error } = await createClient().rpc("set_health_consent", { given });

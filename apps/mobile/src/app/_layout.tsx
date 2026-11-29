@@ -6,6 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { ConfirmHost } from "@/components/dialog";
 import { OfflineBanner } from "@/components/offline-banner";
+import { TermsGate } from "@/components/terms-gate";
 import { Toaster } from "@/components/toast";
 import { needsSetup } from "@mesai/core/auth";
 import { AuthProvider, useSession } from "@/lib/auth";
@@ -48,6 +49,8 @@ function RootLayout() {
     <AuthProvider>
       <StatusBar style={dark ? "light" : "dark"} />
       <RootStack />
+      {/* Güncel Kullanım Koşulları kabul edilmemişse (eski hesap ya da güncellenen koşullar) */}
+      <TermsGate />
       <ConfirmHost />
       <OfflineBanner />
       <Toaster />

@@ -120,6 +120,13 @@ export async function changePassword(client: PasswordClient, email: string, curr
 /** Kullanım Koşulları / Gizlilik metninin sürümü (yasal sayfalardaki "Son güncelleme" ile aynı gün). Metin değişince artır. */
 export const TERMS_VERSION = "2026-11-29";
 
+/**
+ * Kullanım Koşulları onay ekranı gösterilmeli mi: kurulumu bitmiş ama güncel sürümü kabul etmemiş hesap
+ * (onay kutusundan önce açılmış hesaplar ya da koşullar güncellendiyse). Sütun yoksa (eski önbellek) sorulmaz.
+ */
+export const needsTerms = (p: { setup_done?: boolean; terms_version?: string | null } | null | undefined) =>
+  !!p && "terms_version" in p && p.setup_done !== false && p.terms_version !== TERMS_VERSION;
+
 /** İlk girişten sonra kurulum ekranı gösterilmeli mi (Google/Apple ya da yeni e-posta kaydı). */
 export const needsSetup = (p: { setup_done?: boolean } | null | undefined) => p?.setup_done === false;
 

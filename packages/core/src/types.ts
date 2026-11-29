@@ -63,6 +63,8 @@ export interface Profile {
   setup_done?: boolean;
   /** "Raporlu" gün kaydı (sağlık verisi) için açık rıza zamanı; null = rıza yok (migration 0021) */
   health_consent_at?: string | null;
+  /** Kabul edilen Kullanım Koşulları sürümü; güncel sürümden farklıysa onay ekranı açılır (migration 0021/0023) */
+  terms_version?: string | null;
 }
 
 export const TYPE_META: Record<EntryType, { label: string; color: string }> = {
