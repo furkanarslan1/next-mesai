@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authErrorText, completeSetup, DEFAULT_SCHEDULE, DEFAULT_SIGNUP_PAY, needsSetup, signupData } from "../src/auth";
+import { authErrorText, completeSetup, DEFAULT_SCHEDULE, DEFAULT_SIGNUP_PAY, hasPassword, needsSetup, signupData } from "../src/auth";
 
 const base = { name: "Ali Veli", sched: DEFAULT_SCHEDULE, pay: DEFAULT_SIGNUP_PAY, shortcutHours: [2.5, 6.5] };
 
@@ -50,5 +50,15 @@ describe("kurulum ekranı", () => {
     const fail = (message: string, code = "P0001") => ({ rpc: () => Promise.resolve({ error: { message, code } }) }) as never;
     expect(await completeSetup(fail("setup_already_done"), data)).toBeNull();
     expect(await completeSetup(fail("Failed to fetch", ""), data)).toMatch(/İnternet/);
+  });
+});
+
+describe("şifre var mı", () => {
+  it("yalnızca e-posta ile açılmış (ya da e-postaya Google bağlanmış) hesaplar", () => {
+    expect(hasPassword({ app_metadata: { provider: "email", providers: ["email"] } })).toBe(true);
+    expect(hasPassword({ app_metadata: { provider: "email", providers: ["email", "google"] } })).toBe(true);
+    expect(hasPassword({ app_metadata: { provider: "google", providers: ["google"] } })).toBe(false);
+    expect(hasPassword({ app_metadata: { provider: "email" } })).toBe(true);
+    expect(hasPassword(null)).toBe(false);
   });
 });

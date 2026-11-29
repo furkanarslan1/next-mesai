@@ -1,10 +1,12 @@
-import { authErrorText, MIN_PASSWORD } from "@mesai/core/auth";
+import { authErrorText } from "@mesai/core/auth";
 import { openLegal } from "@/lib/legal";
 import { Clock } from "@/components/icons";
+import { GoogleIcon } from "@/components/google-icon";
 import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Pressable, ScrollView, type TextInputInstance, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Card, Field, Txt } from "@/components/ui";
+import { signInWithGoogle } from "@/lib/google";
 import { resetStore } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
 import { useColors } from "@/theme";
@@ -16,13 +18,14 @@ import { useColors } from "@/theme";
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL?.replace(/\/$/, "");
 
 /**
- * Giriş, kayıt ve şifremi unuttum: web'deki app/(auth)/login/page.tsx'in aynısı. Kayıt yalnızca hesap açar;
- * rol, ad, çalışma düzeni, ücret ve hedef ilk girişten sonra kurulum ekranında (setup.tsx) sorulur.
+ * Giriş: web'deki app/(auth)/login/page.tsx'in aynısı. Google ile (asıl yol; yeni hesap da böyle açılır) ya da küçük
+ * "E-posta ile giriş" (mevcut e-posta hesapları ve mağaza inceleme hesabı). E-postayla yeni kayıt yok; yeni hesapta
+ * rol, ad, çalışma düzeni, ücret ve hedef kurulum ekranında (setup.tsx) sorulur.
  */
 export default function Login() {
   const c = useColors();
   const insets = useSafeAreaInsets();
-  const [mode, setMode] = useState<"in" | "up">("in");
+  const [emailOpen, setEmailOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState("");
@@ -33,6 +36,16 @@ export default function Login() {
   const pwRef = useRef<TextInputInstance>(null);
 
   const clear = () => { setMsg(""); setInfo(""); };
+
+  async function google() {
+    setBusy(true); clear();
+    // Önceki hesabın önbelleği yeni hesaba taşınmasın
+    resetStore();
+    const problem = await signInWithGoogle();
+    setBusy(false);
+    if (problem) setMsg(problem);
+    // Başarılıysa oturum değişir, kök düzen kendiliğinden ana sayfaya (yeni hesapta kurulum ekranına) geçer
+  }
 
   async function sendReset() {
     if (!email.trim()) return setMsg("Geçerli bir e-posta gir.");
@@ -53,26 +66,18 @@ export default function Login() {
 
   async function submit() {
     if (forgot) return sendReset();
-    // Web'deki zorunlu alan / şifre uzunluğu kontrolleri (tarayıcı formu yerine); girişte eski kısa şifreler geçerli
+    // Web'deki zorunlu alan kontrolleri (tarayıcı formu yerine)
     if (!email.trim()) return setMsg("Geçerli bir e-posta gir.");
-    if (!password || (mode === "up" && password.length < MIN_PASSWORD)) return setMsg(`Şifre en az ${MIN_PASSWORD} karakter olmalı.`);
+    if (!password) return setMsg("Şifreni gir.");
     setBusy(true);
     clear(); setUnconfirmed(false);
-    // Önceki hesabın önbelleği yeni hesaba taşınmasın (oturum açılınca ekranlar baştan yükler)
     resetStore();
-    const { error, data } = mode === "in"
-      ? await supabase.auth.signInWithPassword({ email: email.trim(), password })
-      : await supabase.auth.signUp({ email: email.trim(), password });
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     setBusy(false);
     if (error) {
       setUnconfirmed(error.message.toLowerCase().includes("email not confirmed"));
       return setMsg(authErrorText(error.message));
     }
-    if (mode === "up" && !data.session) {
-      setUnconfirmed(true);
-      return setInfo("Doğrulama e-postası gönderdik. Bağlantıya tıkladıktan sonra giriş yapabilirsin.");
-    }
-    // Başarılıysa oturum değişir, kök düzen kendiliğinden ana sayfaya (yeni hesapta kurulum ekranına) geçer
   }
 
   const link = (text: string, onPress: () => void, style?: object) => (
@@ -80,6 +85,8 @@ export default function Login() {
       <Txt muted style={[{ fontSize: 14, lineHeight: 20, textAlign: "center" }, style]}>{text}</Txt>
     </Pressable>
   );
+  const back = () => { clear(); setUnconfirmed(false); if (forgot) setForgot(false); else setEmailOpen(false); };
+  const legalLink = { fontSize: 12, color: c.primary, textDecorationLine: "underline" } as const;
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.background }} behavior="padding">
@@ -95,49 +102,42 @@ export default function Login() {
         </View>
 
         <Card style={{ padding: 16, gap: 16 }}>
-          {forgot ? (
-            <View>
-              <Txt style={{ fontWeight: "600" }}>Şifreni sıfırla</Txt>
-              <Txt muted style={{ fontSize: 12, lineHeight: 16 }}>E-postanı yaz, sana yeni şifre belirleme bağlantısı gönderelim.</Txt>
-            </View>
-          ) : mode === "up" ? (
-            <View>
-              <Txt style={{ fontWeight: "600" }}>Hesap oluştur</Txt>
-              <Txt muted style={{ fontSize: 12, lineHeight: 16 }}>Çalışma düzenini ve ücretini bir sonraki adımda soracağız.</Txt>
-            </View>
-          ) : null}
-          <Field label="E-posta" value={email} onChangeText={setEmail} maxLength={254} autoCapitalize="none" autoComplete="email" keyboardType="email-address"
-            textContentType="emailAddress" returnKeyType={forgot ? "send" : "next"} onSubmitEditing={() => (forgot ? void submit() : pwRef.current?.focus())} />
-          {!forgot ? (
-            <View style={{ gap: 6 }}>
-              <Field ref={pwRef} label="Şifre" value={password} onChangeText={setPassword} secureTextEntry maxLength={72}
-                autoComplete={mode === "in" ? "current-password" : "new-password"} textContentType={mode === "in" ? "password" : "newPassword"}
-                returnKeyType="go" onSubmitEditing={() => void submit()} />
-              {mode === "up" ? <Txt muted style={{ fontSize: 12, lineHeight: 16 }}>En az {MIN_PASSWORD} karakter.</Txt> : null}
-            </View>
-          ) : null}
-
-          {mode === "in" && !forgot ? (
-            <Pressable onPress={() => { setForgot(true); clear(); }} hitSlop={4} style={{ alignSelf: "flex-end" }}>
-              <Txt muted style={{ fontSize: 12, lineHeight: 16 }}>Şifremi unuttum</Txt>
-            </Pressable>
-          ) : null}
-          {msg ? <Txt accessibilityRole="alert" style={{ fontSize: 14, lineHeight: 20, color: c.destructive }}>{msg}</Txt> : null}
-          {info ? <Txt style={{ fontSize: 14, lineHeight: 20, color: c.primary }}>{info}</Txt> : null}
-          {unconfirmed && email && !forgot ? link("Doğrulama e-postasını tekrar gönder", () => void resendConfirmation(), { color: c.primary }) : null}
-          <Button loading={busy} onPress={() => void submit()}
-            title={forgot ? "Sıfırlama bağlantısı gönder" : mode === "in" ? "Giriş yap" : "Kayıt ol"} />
-          {/* Kayıt olurken koşullar ve gizlilik metni (KVKK aydınlatma) */}
-          {!forgot && mode === "up" ? (
-            <Txt muted style={{ fontSize: 12, lineHeight: 17, textAlign: "center" }}>
-              Kayıt olarak <Txt onPress={() => openLegal("terms")} style={{ fontSize: 12, color: c.primary, textDecorationLine: "underline" }}>Kullanım Koşulları</Txt>’nı kabul etmiş olursun. Verilerinin nasıl işlendiği <Txt onPress={() => openLegal("privacy")} style={{ fontSize: 12, color: c.primary, textDecorationLine: "underline" }}>Gizlilik Politikası ve KVKK Aydınlatma Metni</Txt>’nde.
-            </Txt>
-          ) : null}
-          {forgot
-            ? link("← Girişe dön", () => { setForgot(false); clear(); })
-            : link(mode === "in" ? "Hesabın yok mu? Kayıt ol" : "Zaten hesabın var mı? Giriş yap", () => {
-              setMode(mode === "in" ? "up" : "in"); clear(); setUnconfirmed(false);
-            })}
+          {!emailOpen ? (
+            <>
+              <Button variant="secondary" size="lg" loading={busy} icon={<GoogleIcon size={20} />} title="Google ile devam et" onPress={() => void google()} />
+              {msg ? <Txt accessibilityRole="alert" style={{ fontSize: 14, lineHeight: 20, color: c.destructive }}>{msg}</Txt> : null}
+              {/* Hesap açarken koşullar ve gizlilik metni (KVKK aydınlatma) */}
+              <Txt muted style={{ fontSize: 12, lineHeight: 17, textAlign: "center" }}>
+                Devam ederek <Txt onPress={() => openLegal("terms")} style={legalLink}>Kullanım Koşulları</Txt>’nı kabul etmiş olursun. Verilerinin nasıl işlendiği <Txt onPress={() => openLegal("privacy")} style={legalLink}>Gizlilik Politikası ve KVKK Aydınlatma Metni</Txt>’nde.
+              </Txt>
+              {link("E-posta ile giriş yap", () => { setEmailOpen(true); clear(); })}
+            </>
+          ) : (
+            <>
+              {forgot ? (
+                <View>
+                  <Txt style={{ fontWeight: "600" }}>Şifreni sıfırla</Txt>
+                  <Txt muted style={{ fontSize: 12, lineHeight: 16 }}>E-postanı yaz, sana yeni şifre belirleme bağlantısı gönderelim.</Txt>
+                </View>
+              ) : null}
+              <Field label="E-posta" value={email} onChangeText={setEmail} maxLength={254} autoCapitalize="none" autoComplete="email" keyboardType="email-address"
+                textContentType="emailAddress" returnKeyType={forgot ? "send" : "next"} onSubmitEditing={() => (forgot ? void submit() : pwRef.current?.focus())} />
+              {!forgot ? (
+                <Field ref={pwRef} label="Şifre" value={password} onChangeText={setPassword} secureTextEntry maxLength={72}
+                  autoComplete="current-password" textContentType="password" returnKeyType="go" onSubmitEditing={() => void submit()} />
+              ) : null}
+              {!forgot ? (
+                <Pressable onPress={() => { setForgot(true); clear(); }} hitSlop={4} style={{ alignSelf: "flex-end" }}>
+                  <Txt muted style={{ fontSize: 12, lineHeight: 16 }}>Şifremi unuttum</Txt>
+                </Pressable>
+              ) : null}
+              {msg ? <Txt accessibilityRole="alert" style={{ fontSize: 14, lineHeight: 20, color: c.destructive }}>{msg}</Txt> : null}
+              {info ? <Txt style={{ fontSize: 14, lineHeight: 20, color: c.primary }}>{info}</Txt> : null}
+              {unconfirmed && email && !forgot ? link("Doğrulama e-postasını tekrar gönder", () => void resendConfirmation(), { color: c.primary }) : null}
+              <Button loading={busy} onPress={() => void submit()} title={forgot ? "Sıfırlama bağlantısı gönder" : "Giriş yap"} />
+              {link("← Geri", back)}
+            </>
+          )}
         </Card>
       </ScrollView>
     </KeyboardAvoidingView>

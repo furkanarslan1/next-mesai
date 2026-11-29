@@ -10,6 +10,7 @@ import { Segmented } from "@/components/form";
 import { Onboarding } from "@/components/onboarding";
 import { PayStep, WorkStep } from "@/components/setup-steps";
 import { Button, Card, Field, Txt } from "@/components/ui";
+import { signOutGoogle } from "@/lib/google";
 import { load, resetStore, useProfile } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
 import { useColors } from "@/theme";
@@ -54,6 +55,7 @@ export default function Setup() {
 
   async function signOut() {
     await supabase.auth.signOut();
+    await signOutGoogle();
     resetStore();
   }
 

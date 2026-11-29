@@ -1,11 +1,11 @@
 "use client";
 
 import { rotationStartFor, scheduleFor, validRotation } from "@mesai/core/shift";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Download, FileJson, FileSpreadsheet, KeyRound, LogOut, Plus, Trash2, Upload } from "lucide-react";
-import { changePassword, MIN_PASSWORD, passwordChangeProblem } from "@mesai/core/auth";
+import { changePassword, hasPassword, MIN_PASSWORD, passwordChangeProblem } from "@mesai/core/auth";
 import { errorText } from "@mesai/core/errors";
 import { createClient } from "@/lib/supabase/client";
 import { backupTables, collectBackup } from "@mesai/core/backup";
@@ -259,6 +259,9 @@ export function AccountSettings() {
   const [confirm, setConfirm] = useState(false);
   const [typed, setTyped] = useState("");
   const [pwOpen, setPwOpen] = useState(false);
+  // Yalnızca Google/Apple ile giren hesabın şifresi yok: "Şifreyi değiştir" gösterilmez
+  const [withPassword, setWithPassword] = useState(false);
+  useEffect(() => { void createClient().auth.getSession().then(({ data }) => setWithPassword(hasPassword(data.session?.user))); }, []);
   if (!profile) return <Skeleton />;
   const name = profile.full_name;
   const current = value ?? name;
@@ -304,7 +307,7 @@ export function AccountSettings() {
         </form>
       </SettingsGroup>
       <SettingsGroup>
-        <SettingsRow icon={KeyRound} color="#e08a3c" label="Şifreyi değiştir" onClick={() => setPwOpen(true)} />
+        {withPassword && <SettingsRow icon={KeyRound} color="#e08a3c" label="Şifreyi değiştir" onClick={() => setPwOpen(true)} />}
         <SettingsRow icon={LogOut} color="#7f8f9c" label="Çıkış yap" onClick={signOut} />
       </SettingsGroup>
       <PasswordDialog open={pwOpen} onOpenChange={setPwOpen} />

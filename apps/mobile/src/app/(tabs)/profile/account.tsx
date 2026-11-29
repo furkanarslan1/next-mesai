@@ -1,4 +1,4 @@
-import { changePassword, MIN_PASSWORD, passwordChangeProblem } from "@mesai/core/auth";
+import { changePassword, hasPassword, MIN_PASSWORD, passwordChangeProblem } from "@mesai/core/auth";
 import { errorText } from "@mesai/core/errors";
 import { router } from "expo-router";
 import { Skeleton } from "@/components/skeleton";
@@ -9,6 +9,8 @@ import { Dialog } from "@/components/dialog";
 import { SettingsGroup, SettingsRow } from "@/components/settings-list";
 import { toast } from "@/components/toast";
 import { Button, Screen, Txt } from "@/components/ui";
+import { useSession } from "@/lib/auth";
+import { signOutGoogle } from "@/lib/google";
 import { haptic } from "@/lib/haptics";
 import { load, resetStore, useProfile } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
@@ -20,6 +22,8 @@ const back = { label: "Ayarlar", onPress: () => router.back() };
 export default function AccountScreen() {
   const c = useColors();
   const profile = useProfile();
+  // Yalnızca Google/Apple ile giren hesabın şifresi yok: "Şifreyi değiştir" gösterilmez
+  const withPassword = hasPassword(useSession()?.user);
   const [value, setValue] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -33,6 +37,7 @@ export default function AccountScreen() {
   // Oturum kapanınca kök düzen giriş ekranına geçer; önbellek bir sonraki hesaba taşınmasın
   async function signOut() {
     await supabase.auth.signOut();
+    await signOutGoogle();
     resetStore();
   }
   async function saveName() {
@@ -57,6 +62,7 @@ export default function AccountScreen() {
     setConfirm(false);
     toast.success("Hesabın ve tüm verilerin silindi");
     await supabase.auth.signOut().catch(() => {});
+    await signOutGoogle();
     resetStore();
   }
 
@@ -72,7 +78,7 @@ export default function AccountScreen() {
           </View>
         </SettingsGroup>
         <SettingsGroup>
-          <SettingsRow icon={KeyRound} color="#e08a3c" label="Şifreyi değiştir" onPress={() => setPwOpen(true)} />
+          {withPassword ? <SettingsRow icon={KeyRound} color="#e08a3c" label="Şifreyi değiştir" onPress={() => setPwOpen(true)} /> : null}
           <SettingsRow icon={LogOut} color="#7f8f9c" label="Çıkış yap" onPress={() => void signOut()} />
         </SettingsGroup>
         <SettingsGroup footer="Mesai kayıtların, ayarların, gelir-gider ve bordroların kalıcı olarak silinir. İstersen önce yedek indir.">

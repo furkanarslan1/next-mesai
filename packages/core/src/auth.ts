@@ -131,3 +131,13 @@ export async function completeSetup(client: Pick<SupabaseClient, "rpc">, data: R
   if (error.message.includes("setup_already_done")) return null;
   return errorText(error, "Kaydedilemedi, tekrar dene");
 }
+
+/**
+ * Google Cloud "Mesai Kumbarasi" projesindeki Web OAuth kimliği (gizli değil; secret yalnızca Supabase panelinde).
+ * Mobil yerel Google girişi bu kimlikle idToken alır, Supabase de bu kimliği tanır.
+ */
+export const GOOGLE_WEB_CLIENT_ID = "715688356907-ieq2gvau66i6q8vlfspmc5vga9f83rnc.apps.googleusercontent.com";
+
+/** Hesabın şifresi var mı (e-posta ile açılmış). Yalnızca Google/Apple ile girenlerde "Şifreyi değiştir" gösterilmez. */
+export const hasPassword = (user: { app_metadata?: { provider?: string; providers?: string[] } } | null | undefined) =>
+  !!user && (user.app_metadata?.providers ?? [user.app_metadata?.provider]).includes("email");
