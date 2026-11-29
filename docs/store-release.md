@@ -229,3 +229,16 @@ sonra **kurulum ekranında** sorulur (web `/setup`, mobil `setup.tsx`) ve `compl
 - **Sıra önemli:** 0020'yi canlıya uygula, SONRA push et / `eas update` yap. Önce push edilirse uygulama çökmez
   (eski sütunlarla okur) ama yeni kayıtlar kurulum ekranını görmeden varsayılan ayarlarla açılır.
 - Eski uygulama sürümleri (rol gönderen eski kayıt formu) çalışmaya devam eder; o kayıtlar kurulmuş sayılır.
+
+## 13. KVKK, koşullar ve onaylar (2026-11-29)
+
+- Migration **0021_consents**: `profiles.terms_version / terms_accepted_at` (kurulumda zorunlu kutu), `health_consent_at`
+  (ilk "Raporlu" kaydında açık rıza; Ayarlar → Hesap'tan geri çekilince raporlu kayıtlar silinir, `set_health_consent`),
+  yönetici `entries` tablosunu doğrudan okuyamaz → `team_entries()` notsuz kayıt verir.
+- Metin değişince: `apps/web/lib/legal.ts` `updated` ve `@mesai/core/auth` `TERMS_VERSION` birlikte güncellenir.
+- **Hukuki açık iş (kodla çözülmez):** KVKK m.9 (2024 değişikliği) — yurt dışındaki sağlayıcılara (Supabase, Vercel,
+  Google, Expo) düzenli aktarım için Kurul'un **standart sözleşmesi** imzalanıp 5 iş günü içinde Kurul'a bildirilmeli.
+  Gizlilik metni bu yüzden "m.9'a uygun" demiyor; bu adım tamamlanınca metne eklenebilir. Bir avukata danışılması önerilir.
+- Mağaza formları: App Store "App Privacy" ve Google Play "Data safety" bu metinle aynı olmalı
+  (iletişim: e-posta, ad; finans: maaş/gelir-gider; sağlık: raporlu gün (isteğe bağlı); kullanıcı içeriği: notlar;
+  takip yok, reklam yok, veri satışı yok, hesap silme var).

@@ -117,6 +117,9 @@ export async function changePassword(client: PasswordClient, email: string, curr
   return error ? authErrorText(error.message) : null;
 }
 
+/** Kullanım Koşulları / Gizlilik metninin sürümü (yasal sayfalardaki "Son güncelleme" ile aynı gün). Metin değişince artır. */
+export const TERMS_VERSION = "2026-11-29";
+
 /** İlk girişten sonra kurulum ekranı gösterilmeli mi (Google/Apple ya da yeni e-posta kaydı). */
 export const needsSetup = (p: { setup_done?: boolean } | null | undefined) => p?.setup_done === false;
 
@@ -125,9 +128,20 @@ export const needsSetup = (p: { setup_done?: boolean } | null | undefined) => p?
  * Veri `signupData` biçiminde: eski kayıt formuyla aynı kurallarla yazılır. Hata varsa Türkçe mesaj, yoksa null.
  */
 export async function completeSetup(client: Pick<SupabaseClient, "rpc">, data: ReturnType<typeof signupData>): Promise<string | null> {
-  const { error } = await client.rpc("complete_setup", { m: data });
+  // Kurulum ekranı yalnızca "Kullanım Koşulları'nı kabul ediyorum" işaretliyken bunu çağırır; kabul edilen sürüm kaydedilir
+  const { error } = await client.rpc("complete_setup", { m: { ...data, terms_version: TERMS_VERSION } });
   if (!error) return null;
   // Başka bir cihazda/sekmede zaten tamamlanmış: kullanıcı için sorun yok
   if (error.message.includes("setup_already_done")) return null;
   return errorText(error, "Kaydedilemedi, tekrar dene");
 }
+
+/**
+ * Google Cloud "Mesai Kumbarasi" projesindeki Web OAuth kimliği (gizli değil; secret yalnızca Supabase panelinde).
+ * Mobil yerel Google girişi bu kimlikle idToken alır, Supabase de bu kimliği tanır.
+ */
+export const GOOGLE_WEB_CLIENT_ID = "715688356907-ieq2gvau66i6q8vlfspmc5vga9f83rnc.apps.googleusercontent.com";
+
+/** Hesabın şifresi var mı (e-posta ile açılmış). Yalnızca Google/Apple ile girenlerde "Şifreyi değiştir" gösterilmez. */
+export const hasPassword = (user: { app_metadata?: { provider?: string; providers?: string[] } } | null | undefined) =>
+  !!user && (user.app_metadata?.providers ?? [user.app_metadata?.provider]).includes("email");

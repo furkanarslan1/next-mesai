@@ -61,6 +61,8 @@ export interface Profile {
   id: string; full_name: string; role: "employee" | "manager"; invite_code: string;
   /** false: Google/Apple ya da yeni e-posta kaydından sonra kurulum ekranı bekleniyor (eski önbellekte yok → kurulmuş sayılır) */
   setup_done?: boolean;
+  /** "Raporlu" gün kaydı (sağlık verisi) için açık rıza zamanı; null = rıza yok (migration 0021) */
+  health_consent_at?: string | null;
 }
 
 export const TYPE_META: Record<EntryType, { label: string; color: string }> = {

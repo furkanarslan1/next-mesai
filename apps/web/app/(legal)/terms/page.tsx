@@ -8,7 +8,7 @@ export default function TermsPage() {
   return (
     <>
       <h1>Kullanım Koşulları</h1>
-      <p>{L.app} uygulamasını ve web sitesini kullanarak aşağıdaki koşulları kabul etmiş olursun. Hizmeti sunan: {L.owner} ({L.email}).</p>
+      <p>{L.app} uygulamasını ve web sitesini kullanmak için bu koşulları hesabını oluştururken kabul edersin; kabul ettiğin sürüm ve tarih kaydedilir. Hizmeti sunan: {L.owner} ({L.email}).</p>
 
       <h2>Hizmet</h2>
       <p>
@@ -25,7 +25,7 @@ export default function TermsPage() {
 
       <h2>Hesabın ve sorumlulukların</h2>
       <ul>
-        <li>Hesap bilgilerini doğru vermek ve şifreni korumak senin sorumluluğundadır.</li>
+        <li>Hesap bilgilerini doğru vermek ve giriş yaptığın hesabı (Google hesabın ya da şifren) korumak senin sorumluluğundadır.</li>
         <li>Uygulamayı yalnızca yasalara uygun amaçlarla kullanmalısın; başkalarının verilerini izinsiz girmemelisin.</li>
         <li>Hizmeti kötüye kullanan (ör. sisteme saldıran) hesaplar kapatılabilir.</li>
       </ul>
@@ -37,13 +37,13 @@ export default function TermsPage() {
       </p>
 
       <h2>Hesabı kapatma</h2>
-      <p>Hesabını istediğin zaman uygulamada Ayarlar → Hesap → Hesabı sil ile kapatabilirsin; verilerin kalıcı olarak silinir.</p>
+      <p>Hesabını istediğin zaman uygulamada Ayarlar → Hesap → Hesabımı sil ile kapatabilirsin; verilerin kalıcı olarak silinir.</p>
 
       <h2>Gizlilik</h2>
       <p>Verilerinin nasıl işlendiği <a href="/privacy">Gizlilik Politikası ve KVKK Aydınlatma Metni</a>’nde anlatılır.</p>
 
       <h2>Değişiklikler ve uygulanacak hukuk</h2>
-      <p>Koşullar güncellenebilir; güncel metin bu sayfada yayımlanır. Bu koşullara Türkiye Cumhuriyeti hukuku uygulanır.</p>
+      <p>Koşullar güncellenebilir; güncel metin ve tarihi bu sayfada yayımlanır, önemli değişikliklerde yeniden onayın istenebilir. Bu koşullara Türkiye Cumhuriyeti hukuku uygulanır.</p>
     </>
   );
 }

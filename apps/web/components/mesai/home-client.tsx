@@ -31,6 +31,7 @@ import { Page } from "@/components/mesai/page";
 import { TodayCard } from "@/components/mesai/today-card";
 import { WeekCard } from "@/components/mesai/week-card";
 import { Onboarding } from "@/components/mesai/onboarding";
+import { PayNudge } from "@/components/mesai/pay-nudge";
 import { AnimatedNumber } from "@/components/mesai/animated-number";
 import { haptic } from "@/lib/haptics";
 import { Button } from "@/components/ui/button";
@@ -172,6 +173,8 @@ function HomeView({ today }: { today: Date }) {
       )}
 
       <ReminderCard todayStr={todayStr} hasRecords={todays.length > 0} isToday={date === todayStr} />
+
+      {profile?.role === "employee" && settings && <PayNudge settings={settings} />}
 
       {date === todayStr && settings && realEntries && (
         <TodayCard settings={settings} entries={todays} holiday={holiday}

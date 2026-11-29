@@ -19,6 +19,8 @@ export async function proxy(request: NextRequest) {
   );
   const { data } = await supabase.auth.getClaims();
   const path = request.nextUrl.pathname;
+  // Google ile giriş dönüşü: oturum henüz yok, kod route'ta oturuma çevrilir (hata parametreleri de oraya gider)
+  if (path.startsWith("/auth/")) return response;
   // Süresi dolmuş / kullanılmış e-posta bağlantısı (Supabase ?error_code=otp_expired ile Site URL'e döndürür):
   // kullanıcı açıklamasız ana sayfaya ya da girişe düşmesin, bağlantı sayfası nedenini söyler.
   if (request.nextUrl.searchParams.get("error_code") && !path.startsWith("/reset-password")) {

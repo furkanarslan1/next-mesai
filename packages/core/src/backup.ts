@@ -33,7 +33,10 @@ export async function restoreBackup(supabase: SupabaseClient, text: string) {
   if (!user) throw new Error("Oturum yok");
   const uid = user.id;
   const rows = (k: string) => (Array.isArray(data[k]) ? (data[k] as unknown[]).filter(isObj) : []);
-  const count = { entries: 0, shortcuts: 0, finance: 0, payslips: 0 };
+  const count = { entries: 0, shortcuts: 0, finance: 0, payslips: 0, skippedSick: 0 };
+  // Raporlu (sağlık verisi) kayıtlar yalnızca açık rıza varsa geri yüklenir (sütun yoksa, migration 0021 öncesi, engellenmez)
+  const { data: prof, error: profErr } = await supabase.from("profiles").select("health_consent_at").eq("id", uid).single();
+  const sickAllowed = !!profErr || !!(prof as { health_consent_at?: string | null } | null)?.health_consent_at;
 
   const s = rows("user_settings")[0];
   if (s) {
@@ -76,7 +79,8 @@ export async function restoreBackup(supabase: SupabaseClient, text: string) {
     id: str(r.id) ?? undefined, user_id: uid, label: clip(r.label, 30) || `${num(r.hours)} saat`, hours: num(r.hours),
     sort: num(r.sort), start_time: str(r.start_time), end_time: str(r.end_time),
   }));
-  const entries = rows("entries").filter((r) => date(r.work_date) && ENTRY_TYPES.includes(String(r.type))).map((r) => ({
+  const allEntries = rows("entries").filter((r) => date(r.work_date) && ENTRY_TYPES.includes(String(r.type)));
+  const entries = allEntries.filter((r) => sickAllowed || r.type !== "sick").map((r) => ({
     id: str(r.id) ?? undefined, user_id: uid, work_date: date(r.work_date)!, type: r.type, hours: Math.min(24, num(r.hours)),
     note: clip(r.note, 200), start_time: str(r.start_time), end_time: str(r.end_time),
   }));
@@ -86,6 +90,7 @@ export async function restoreBackup(supabase: SupabaseClient, text: string) {
     ...("recurring" in r ? { spent_on: date(r.spent_on), recurring: r.recurring === true, ends_month: date(r.ends_month) } : {}),
   }));
 
+  count.skippedSick = allEntries.length - entries.length;
   // id'si olmayanlar insert, olanlar upsert
   for (const [table, list, key] of [["shortcuts", shortcuts, "shortcuts"], ["entries", entries, "entries"], ["finance_items", finance, "finance"]] as const) {
     const withId = list.filter((r) => r.id), noId = list.filter((r) => !r.id).map((r) => ({ ...r, id: undefined }));

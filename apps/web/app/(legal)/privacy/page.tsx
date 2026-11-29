@@ -10,19 +10,32 @@ export default function PrivacyPage() {
       <h1>Gizlilik Politikası ve KVKK Aydınlatma Metni</h1>
       <p>
         Bu metin, {L.app} mobil uygulaması ve web sitesi ({L.site}) üzerinden işlenen kişisel verileri, 6698 sayılı
-        Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında açıklar. Veri sorumlusu: <b>{L.owner}</b> ({L.email}).
+        Kişisel Verilerin Korunması Kanunu (KVKK) m. 10 ve Aydınlatma Yükümlülüğü Tebliği kapsamında açıklar.
+        Veri sorumlusu: <b>{L.owner}</b> ({L.email}).
       </p>
 
       <h2>Hangi verileri işliyoruz?</h2>
       <ul>
-        <li><b>Hesap bilgileri:</b> e-posta adresin, adın ve şifren (şifre yalnızca şifrelenmiş/özetlenmiş olarak saklanır, kimse göremez).</li>
-        <li><b>Çalışma kayıtları:</b> mesai saatleri, izin, rapor, devamsızlık ve resmi tatil kayıtları, notların, çalışma saatin ve vardiya bilgin.</li>
+        <li>
+          <b>Hesap bilgileri:</b> e-posta adresin ve adın. <b>Google ile giriş</b> yaparsan Google bize e-posta adresini,
+          adını ve profil fotoğrafının bağlantısını iletir; profil fotoğrafını kullanmıyor ve göstermiyoruz. E-posta ve şifreyle
+          giriş yapan hesaplarda şifre yalnızca geri çevrilemez biçimde (özetlenmiş) saklanır, kimse göremez.
+        </li>
+        <li><b>Çalışma kayıtları:</b> mesai saatleri, izin, devamsızlık ve resmi tatil kayıtları, notların, çalışma saatin ve vardiya bilgin.</li>
+        <li><b>Raporlu gün kayıtları (sağlık verisi):</b> yalnızca açık rıza verirsen; aşağıda ayrıca anlatılıyor.</li>
         <li><b>Ücret ve finans bilgileri:</b> maaşın, saatlik ücret ve oranların, aylık hedefin, maaş günün, girdiğin gelir/gider kalemleri ve bordro bilgileri.</li>
         <li><b>Yönetici bağlantısı:</b> bir yöneticiyle bağlantı kurarsan bağlantı durumu.</li>
+        <li><b>Onay kayıtları:</b> Kullanım Koşulları’nı hangi sürümde ve ne zaman kabul ettiğin, sağlık verisi için açık rızanın tarihi.</li>
       </ul>
       <p>
         Reklam, analiz veya takip aracı kullanmıyoruz; konumunu, rehberini, fotoğraflarını ya da cihaz kimliklerini toplamıyoruz.
         Verilerini satmıyor, reklam amacıyla kimseyle paylaşmıyoruz.
+      </p>
+
+      <h2>Verileri nasıl topluyoruz?</h2>
+      <p>
+        Verilerin, uygulamaya ve web sitesine senin girdiğin bilgilerden ve Google ile giriş yaptığında Google’ın bize
+        ilettiği hesap bilgilerinden, elektronik ortamda otomatik yollarla toplanır.
       </p>
 
       <h2>Cihazında kalan veriler</h2>
@@ -42,34 +55,56 @@ export default function PrivacyPage() {
         hizmetin güvenliği) hukuki sebeplerine dayanır. Verilerin yalnızca bu amaçlar için kullanılır.
       </p>
 
+      <h2>Raporlu günler (sağlık verisi) ve açık rıza</h2>
+      <p>
+        “Raporlu” gün kaydı, KVKK m. 6’ya göre özel nitelikli kişisel veri (sağlık verisi) sayılabilir. Bu yüzden ilk
+        raporlu kaydını eklerken senden <b>ayrı ve isteğe bağlı açık rıza</b> istenir; rızanın tarihi saklanır.
+        Rıza vermezsen raporlu kayıt eklenmez, uygulamanın geri kalanını kullanmaya devam edersin.
+      </p>
+      <ul>
+        <li>Yalnızca o günün “raporlu” olduğu tutulur; hastalık, tanı ya da rapor belgesi tutulmaz.</li>
+        <li>Raporlu günler yalnızca mesai ve maaş hesaplamaların için kullanılır.</li>
+        <li>Bir yöneticiye bağlıysan raporlu günlerinin tarihini ve türünü o yönetici de görür.</li>
+        <li>
+          Rızanı istediğin zaman <b>Ayarlar → Hesap → Raporlu gün kaydı</b> anahtarından geri çekebilirsin; o anda tüm raporlu
+          kayıtların kalıcı olarak silinir.
+        </li>
+        <li>Notlarına sağlık bilgisi yazmamanı öneririz.</li>
+      </ul>
+
       <h2>Yönetici paneli</h2>
       <p>
-        Bir yöneticinin davetini kabul edersen o yönetici yalnızca <b>adını ve mesai/izin kayıtlarını</b> görebilir.
-        Maaşın, ücretlerin, hedefin ve gelir/gider bilgilerin yöneticiye <b>hiçbir zaman</b> gösterilmez.
-        Bağlantıyı istediğin zaman Ayarlar → Yönetici bölümünden kaldırabilirsin.
+        Bir yöneticinin davetini kabul edersen o yönetici yalnızca <b>adını</b> ve <b>mesai, izin, raporlu, devamsızlık ve
+        tatil kayıtlarının tarih, tür ve saatlerini</b> görebilir. <b>Notların</b>, maaşın, ücretlerin, hedefin ve gelir/gider
+        bilgilerin yöneticiye <b>hiçbir zaman</b> gösterilmez. Bağlantıyı istediğin zaman Ayarlar → Yönetici bölümünden kaldırabilirsin.
       </p>
 
-      <h2>Verilerin nerede saklanıyor? (yurt dışına aktarım)</h2>
+      <h2>Kimlerle paylaşılıyor? (hizmet sağlayıcılar ve yurt dışına aktarım)</h2>
+      <p>Verilerin yalnızca hizmeti sunmak için, bizim adımıza çalışan şu sağlayıcılarda işlenir:</p>
+      <ul>
+        <li><b>Supabase</b>: veritabanı ve kimlik doğrulama ({L.dataRegion}),</li>
+        <li><b>Vercel</b>: web sitesinin barındırılması,</li>
+        <li><b>Google</b>: Google ile giriş ve hesap e-postalarının (ör. şifre sıfırlama) gönderilmesi,</li>
+        <li><b>Expo</b>: mobil uygulama güncellemelerinin dağıtımı.</li>
+      </ul>
       <p>
-        Verilerin, hizmet sağlayıcılarımızın sunucularında saklanır: veritabanı ve kimlik doğrulama için <b>Supabase</b>
-        ({L.dataRegion}), web sitesi için <b>Vercel</b>, uygulama güncellemelerinin dağıtımı için <b>Expo</b>.
-        Bu sağlayıcılar Türkiye dışında bulunduğundan verilerin yurt dışına aktarılır. Aktarım, KVKK m. 9’a uygun
-        olarak yapılır. Sağlayıcılar verilerini yalnızca bizim adımıza, hizmeti sunmak için işler.
-        Tüm bağlantılar şifrelidir (HTTPS/TLS).
+        Bu sağlayıcıların sunucuları Türkiye dışında bulunduğundan verilerin yurt dışına aktarılır. Sağlayıcılar verilerini
+        yalnızca hizmeti sunmak için işler; tüm bağlantılar şifrelidir (HTTPS/TLS). Bunların dışında verilerin, yasal bir
+        zorunluluk olmadıkça kimseyle paylaşılmaz.
       </p>
 
       <h2>Ne kadar süre saklıyoruz?</h2>
       <p>
         Verilerin hesabın açık olduğu sürece saklanır. Hesabını sildiğinde tüm kayıtların (çalışma, ücret, gelir/gider,
-        bordro, bağlantılar) <b>hemen ve kalıcı olarak</b> silinir. Sağlayıcının teknik yedeklerinde kısa bir süre daha
+        bordro, bağlantılar, onay kayıtları) <b>hemen ve kalıcı olarak</b> silinir. Sağlayıcının teknik yedeklerinde kısa bir süre daha
         bulunabilir; bu yedekler süresi dolunca otomatik olarak silinir.
       </p>
 
       <h2>Hesabını ve verilerini silme</h2>
       <p>
-        Uygulamada <b>Ayarlar → Hesap → Hesabı sil</b> ile tüm verilerini kalıcı olarak silebilirsin. Uygulamaya
+        Uygulamada <b>Ayarlar → Hesap → Hesabımı sil</b> ile tüm verilerini kalıcı olarak silebilirsin. Uygulamaya
         erişemiyorsan <a href="/delete-account">hesap silme sayfasındaki</a> adımları izleyebilirsin. Silmeden önce
-        Ayarlar → Veri bölümünden verilerini dışa aktarabilirsin.
+        Ayarlar → Yedekle ve geri yükle bölümünden verilerini dışa aktarabilirsin.
       </p>
 
       <h2>Hakların (KVKK m. 11)</h2>
@@ -83,7 +118,7 @@ export default function PrivacyPage() {
       <p>Uygulama çalışanlara yöneliktir; 16 yaşından küçüklere yönelik değildir ve onlardan bilerek veri toplanmaz.</p>
 
       <h2>Değişiklikler</h2>
-      <p>Bu metni güncellediğimizde sayfanın altındaki tarih değişir; önemli değişiklikleri uygulama içinde duyururuz.</p>
+      <p>Bu metni güncellediğimizde sayfanın altındaki tarih değişir.</p>
     </>
   );
 }

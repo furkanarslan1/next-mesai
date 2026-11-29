@@ -9,6 +9,7 @@ import { hrs } from "@mesai/core/calc";
 import { WorkScheduleFields, type WorkSchedule } from "@/components/mesai/work-schedule";
 import { HoursChips } from "@/components/mesai/hours-chips";
 import { FormSection, NumberRow, PercentRow, Segmented, SwitchRow } from "@/components/mesai/ios-form";
+import { HourlySuggestion } from "@/components/mesai/hourly-suggestion";
 
 /** Adım başlığı: "Adım 2 / 3" ve açıklama */
 export function StepTitle({ n, title }: { n: number; title: string }) {
@@ -69,6 +70,7 @@ export function PayStep({ pay, setPay, dailyHours }: { pay: Pay; setPay: (p: Pay
       </FormSection>
       <FormSection tone="muted" title="Mesai ücreti">
         <NumberRow label="Saatlik ücret (%100)" suffix="₺" hint="Bordrodaki “Ek. Mes. %100” ücreti" value={pay.hourly_rate} onChange={(v) => set("hourly_rate", v)} />
+        <HourlySuggestion salary={pay.monthly_salary} hourly={pay.hourly_rate} onUse={(v) => set("hourly_rate", v)} />
         <PercentRow label="Hafta içi mesai" value={pay.weekday_percent} onChange={(v) => set("weekday_percent", v)} />
         <PercentRow label="Pazar mesaisi" value={pay.sunday_percent} onChange={(v) => set("sunday_percent", v)} />
         <PercentRow label="Resmi tatil mesaisi" value={pay.holiday_percent} onChange={(v) => set("holiday_percent", v)} />

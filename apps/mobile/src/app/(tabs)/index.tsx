@@ -24,6 +24,7 @@ import { GoalHero, MonthSummary } from "@/components/goal-hero";
 import { LevelIcon } from "@/components/level-icon";
 import { Onboarding } from "@/components/onboarding";
 import { ReminderCard } from "@/components/reminder-card";
+import { PayNudge } from "@/components/pay-nudge";
 import { useTabRise } from "@/components/tab-rise";
 import Reanimated from "react-native-reanimated";
 import { PageStack, Sheet } from "@/components/sheet";
@@ -257,6 +258,7 @@ export default function Home() {
         {profile?.role === "employee" ? <Onboarding /> : null}
 
         <ReminderCard todayStr={todayStr} hasRecords={todays.length > 0} isToday={isToday} />
+        {settings ? <PayNudge settings={settings} /> : null}
 
         {isToday && settings && realEntries ? (
           <TodayCard settings={settings} entries={todays} holiday={holiday}

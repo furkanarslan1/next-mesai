@@ -6,6 +6,7 @@
  */
 import { useEffect, useSyncExternalStore } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { requestHealthConsent } from "@/lib/consent";
 import {
   configureStore, getState, hydrateFromDevice, load, retain, revalidateStale, subscribe,
 } from "@mesai/core/store";
@@ -24,6 +25,8 @@ function readSavedProfile(): Profile | null {
 }
 configureStore({
   client: createClient,
+  // İlk "Raporlu" kaydında açık rıza penceresi (components/mesai/health-consent.tsx)
+  requestHealthConsent,
   savedProfile: readSavedProfile(),
   saveProfile: (p) => { try { window.localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch { /* yok say */ } },
   clearProfile: () => { try { window.localStorage.removeItem(PROFILE_KEY); } catch { /* yok say */ } },

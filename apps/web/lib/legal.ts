@@ -9,5 +9,6 @@ export const LEGAL = {
   site: "https://next-mesai.vercel.app",
   /** Veritabanı ve kimlik doğrulama sunucusunun bölgesi (Supabase) */
   dataRegion: "Frankfurt, Almanya (AWS eu-central-1)",
-  updated: "28 Kasım 2026",
+  /** core/auth TERMS_VERSION ile aynı gün: metin değişince ikisi birlikte güncellenir (kurulumda kabul edilen sürüm) */
+  updated: "29 Kasım 2026",
 };
