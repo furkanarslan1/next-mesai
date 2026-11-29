@@ -1,5 +1,5 @@
 import {
-  authErrorText, dailyHoursOf, DEFAULT_SCHEDULE, DEFAULT_SHORTCUT_HOURS, DEFAULT_SIGNUP_PAY, SIGNUP_STEPS, signupData, type SignupPay, type WorkSchedule,
+  authErrorText, dailyHoursOf, DEFAULT_SCHEDULE, DEFAULT_SHORTCUT_HOURS, DEFAULT_SIGNUP_PAY, MAX_NAME, MIN_PASSWORD, SIGNUP_STEPS, signupData, type SignupPay, type WorkSchedule,
 } from "@mesai/core/auth";
 import { openLegal } from "@/lib/legal";
 import { Clock } from "@/components/icons";
@@ -66,11 +66,11 @@ export default function Login() {
 
   async function submit() {
     if (forgot) return sendReset();
-    // Web'deki zorunlu alan / en az 6 karakter kontrolleri (tarayıcı formu yerine)
+    // Web'deki zorunlu alan / şifre uzunluğu kontrolleri (tarayıcı formu yerine); girişte eski kısa şifreler geçerli
     if (!(mode === "up" && step > 1)) {
       if (mode === "up" && !name.trim()) return setMsg("Adını gir.");
       if (!email.trim()) return setMsg("Geçerli bir e-posta gir.");
-      if (password.length < 6) return setMsg("Şifre en az 6 karakter olmalı.");
+      if (!password || (mode === "up" && password.length < MIN_PASSWORD)) return setMsg(`Şifre en az ${MIN_PASSWORD} karakter olmalı.`);
     }
     // Çalışan kaydı 3 adım: hesap → çalışma düzeni → ücret ve hedef
     if (mode === "up" && role === "employee" && step < SIGNUP_STEPS) {
@@ -134,13 +134,13 @@ export default function Login() {
             <>
               {mode === "up" ? (
                 <>
-                  <Field label="Ad Soyad" value={name} onChangeText={setName} autoCapitalize="words" autoComplete="name" textContentType="name"
+                  <Field label="Ad Soyad" value={name} onChangeText={setName} maxLength={MAX_NAME} autoCapitalize="words" autoComplete="name" textContentType="name"
                     returnKeyType="next" onSubmitEditing={() => emailRef.current?.focus()} />
                 </>
               ) : null}
-              <Field ref={emailRef} label="E-posta" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address"
+              <Field ref={emailRef} label="E-posta" value={email} onChangeText={setEmail} maxLength={254} autoCapitalize="none" autoComplete="email" keyboardType="email-address"
                 textContentType="emailAddress" returnKeyType="next" onSubmitEditing={() => pwRef.current?.focus()} />
-              <Field ref={pwRef} label="Şifre" value={password} onChangeText={setPassword} secureTextEntry
+              <Field ref={pwRef} label="Şifre" value={password} onChangeText={setPassword} secureTextEntry maxLength={72}
                 autoComplete={mode === "in" ? "current-password" : "new-password"} textContentType={mode === "in" ? "password" : "newPassword"}
                 returnKeyType="go" onSubmitEditing={() => void submit()} />
             </>

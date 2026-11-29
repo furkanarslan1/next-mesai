@@ -1,5 +1,6 @@
 "use client";
 
+import { MIN_PASSWORD } from "@mesai/core/auth";
 import { errorText } from "@mesai/core/errors";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -83,11 +84,11 @@ export default function ResetPasswordPage() {
             <form onSubmit={submit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="pw">Yeni şifre</Label>
-                <Input id="pw" type="password" minLength={6} required autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} />
+                <Input id="pw" type="password" minLength={MIN_PASSWORD} maxLength={72} required autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="pw2">Şifre (tekrar)</Label>
-                <Input id="pw2" type="password" minLength={6} required autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />
+                <Input id="pw2" type="password" minLength={MIN_PASSWORD} maxLength={72} required autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />
               </div>
               {msg && <p role="alert" className="text-sm text-destructive">{msg}</p>}
               <Button type="submit" className="w-full" disabled={busy}>Şifreyi kaydet</Button>

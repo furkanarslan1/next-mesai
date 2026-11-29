@@ -4,9 +4,10 @@ import { changePassword, passwordChangeProblem, type PasswordClient } from "../s
 describe("şifre değiştirme formu", () => {
   it("eksik/uyuşmayan alanları yakalar", () => {
     expect(passwordChangeProblem("", "yenisifre", "yenisifre")).toBe("Mevcut şifreni gir.");
-    expect(passwordChangeProblem("eski123", "kisa", "kisa")).toMatch(/en az 6/);
+    expect(passwordChangeProblem("eski123", "kisa", "kisa")).toMatch(/en az 8/);
+    expect(passwordChangeProblem("eski123", "yedi777", "yedi777")).toMatch(/en az 8/);
     expect(passwordChangeProblem("eski123", "yenisifre", "yenisifr")).toBe("Yeni şifreler eşleşmiyor.");
-    expect(passwordChangeProblem("eski123", "eski123", "eski123")).toBe("Yeni şifre eskisiyle aynı olamaz.");
+    expect(passwordChangeProblem("eskisifre1", "eskisifre1", "eskisifre1")).toBe("Yeni şifre eskisiyle aynı olamaz.");
     expect(passwordChangeProblem("eski123", "yenisifre", "yenisifre")).toBeNull();
   });
 });
