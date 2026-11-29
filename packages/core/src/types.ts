@@ -57,7 +57,11 @@ export interface Settings {
   budgets: Record<string, number>;
 }
 export interface Shortcut { id: string; label: string; hours: number; sort: number; start_time: string | null; end_time: string | null }
-export interface Profile { id: string; full_name: string; role: "employee" | "manager"; invite_code: string }
+export interface Profile {
+  id: string; full_name: string; role: "employee" | "manager"; invite_code: string;
+  /** false: Google/Apple ya da yeni e-posta kaydından sonra kurulum ekranı bekleniyor (eski önbellekte yok → kurulmuş sayılır) */
+  setup_done?: boolean;
+}
 
 export const TYPE_META: Record<EntryType, { label: string; color: string }> = {
   overtime: { label: "Mesai", color: "bg-emerald-400" },

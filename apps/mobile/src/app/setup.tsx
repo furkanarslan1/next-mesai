@@ -1,0 +1,108 @@
+import {
+  completeSetup, dailyHoursOf, DEFAULT_SCHEDULE, DEFAULT_SHORTCUT_HOURS, DEFAULT_SIGNUP_PAY, MAX_NAME, SIGNUP_STEPS, signupData,
+  type SignupPay, type WorkSchedule,
+} from "@mesai/core/auth";
+import { useEffect, useRef, useState } from "react";
+import { KeyboardAvoidingView, Pressable, ScrollView, type ScrollViewInstance, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Clock } from "@/components/icons";
+import { Segmented } from "@/components/form";
+import { PayStep, WorkStep } from "@/components/setup-steps";
+import { Button, Card, Field, Txt } from "@/components/ui";
+import { load, resetStore, useProfile } from "@/lib/store";
+import { supabase } from "@/lib/supabase";
+import { useColors } from "@/theme";
+
+type Role = "employee" | "manager";
+const WEB = (process.env.EXPO_PUBLIC_WEB_URL ?? "next-mesai.vercel.app").replace(/^https?:\/\//, "").replace(/\/$/, "");
+
+/**
+ * İlk girişten sonra kurulum: web'deki app/setup/page.tsx'in aynısı. Bitince profil yeniden okunur,
+ * kök düzen (setup_done = true) kendiliğinden sekmelere geçer.
+ */
+export default function Setup() {
+  const c = useColors();
+  const insets = useSafeAreaInsets();
+  const profile = useProfile();
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [role, setRole] = useState<Role>("employee");
+  const [name, setName] = useState<string | null>(null);
+  const [sched, setSched] = useState<WorkSchedule>(DEFAULT_SCHEDULE);
+  const [pay, setPay] = useState<SignupPay>(DEFAULT_SIGNUP_PAY);
+  const [shortcutHours, setShortcutHours] = useState<number[]>(DEFAULT_SHORTCUT_HOURS);
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const scroll = useRef<ScrollViewInstance>(null);
+
+  // Adım değişince formun başına dön
+  useEffect(() => { scroll.current?.scrollTo({ y: 0, animated: false }); }, [step]);
+
+  const fullName = (name ?? profile?.full_name ?? "").trim();
+  const last = role === "employee" ? SIGNUP_STEPS : 1;
+
+  async function submit() {
+    setMsg("");
+    if (step === 1 && !fullName) return setMsg("Adını gir.");
+    if (step < last) return setStep((step + 1) as 2 | 3);
+    setBusy(true);
+    const problem = await completeSetup(supabase, signupData({ name: fullName, role, sched, pay, shortcutHours }));
+    if (problem) { setBusy(false); return setMsg(problem); }
+    await Promise.all([load.settings(true), load.shortcuts(true)]);
+    await load.profile(true);
+  }
+
+  async function signOut() {
+    await supabase.auth.signOut();
+    resetStore();
+  }
+
+  const link = (text: string, onPress: () => void) => (
+    <Pressable onPress={onPress} disabled={busy} hitSlop={4} style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
+      <Txt muted style={{ fontSize: 14, lineHeight: 20, textAlign: "center" }}>{text}</Txt>
+    </Pressable>
+  );
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.background }} behavior="padding">
+      <ScrollView ref={scroll} keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ flexGrow: 1, justifyContent: "center", gap: 24, padding: 20, paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20, width: "100%", maxWidth: 448, alignSelf: "center" }}>
+        <View style={{ alignItems: "center" }}>
+          <View style={{ width: 64, height: 64, marginBottom: 16, borderRadius: 32, alignItems: "center", justifyContent: "center",
+            backgroundColor: c.card, borderWidth: 1, borderColor: c.cardBorder, boxShadow: c.shadow.card }}>
+            <Clock size={32} color={c.primary} />
+          </View>
+          <Txt style={{ fontSize: 30, lineHeight: 36, fontWeight: "700", letterSpacing: -0.75 }}>Hoş geldin</Txt>
+          <Txt muted style={{ fontSize: 16, lineHeight: 24, textAlign: "center" }}>Birkaç bilgiyle hesabını hazırlayalım.</Txt>
+        </View>
+
+        <Card style={{ padding: 16, gap: 16 }}>
+          {step === 1 ? (
+            <>
+              {role === "employee" ? <Txt muted style={{ fontSize: 12, lineHeight: 16, fontWeight: "500" }}>Adım 1 / {SIGNUP_STEPS}</Txt> : null}
+              <View style={{ gap: 8 }}>
+                <Txt style={{ fontSize: 14, lineHeight: 20, fontWeight: "500" }}>Uygulamayı nasıl kullanacaksın?</Txt>
+                <Segmented value={role} onChange={setRole} options={[{ value: "employee", label: "Çalışan" }, { value: "manager", label: "Yönetici" }]} />
+                <Txt muted style={{ fontSize: 12, lineHeight: 16 }}>
+                  {role === "employee"
+                    ? "Kendi mesaini, iznini ve maaş hedefini takip edersin."
+                    : `Ekibindeki çalışanların mesai ve izin kayıtlarını görürsün (ücretlerini göremezsin). Ekip paneli web sitesinde (${WEB}). Bu seçim sonradan değişmez.`}
+                </Txt>
+              </View>
+              <Field label="Ad Soyad" value={name ?? profile?.full_name ?? ""} onChangeText={setName} maxLength={MAX_NAME}
+                autoCapitalize="words" autoComplete="name" textContentType="name" returnKeyType="next" onSubmitEditing={() => void submit()} />
+            </>
+          ) : step === 2 ? (
+            <WorkStep sched={sched} setSched={setSched} pay={pay} setPay={setPay} shortcutHours={shortcutHours} setShortcutHours={setShortcutHours} />
+          ) : (
+            <PayStep pay={pay} setPay={setPay} dailyHours={dailyHoursOf(sched) || 8} />
+          )}
+          {msg ? <Txt accessibilityRole="alert" style={{ fontSize: 14, lineHeight: 20, color: c.destructive }}>{msg}</Txt> : null}
+          <Button loading={busy} disabled={!profile} onPress={() => void submit()} title={step < last ? "Devam" : "Başla"} />
+          {step > 1
+            ? link("← Geri", () => { setMsg(""); setStep((step - 1) as 1 | 2); })
+            : link("Başka hesapla giriş yap", () => void signOut())}
+        </Card>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
