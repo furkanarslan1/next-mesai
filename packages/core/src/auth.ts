@@ -82,7 +82,7 @@ export function signupData({ name, role, sched, pay, shortcutHours }: {
 /** Yeni şifre en az bu kadar karakter (kayıt, sıfırlama, değiştirme). Supabase panelindeki
  * Authentication → Password → Minimum length ile aynı olmalı. Girişte uygulanmaz: eski 6 karakterli şifreler çalışmaya devam eder. */
 export const MIN_PASSWORD = 8;
-/** Ad Soyad en fazla (veritabanı kısıtı profiles_full_name_len ile aynı). */
+/** Görünen ad en fazla (veritabanı kısıtı profiles_full_name_len ile aynı). */
 export const MAX_NAME = 60;
 
 /** Şifre değiştirme formu: sorun varsa Türkçe mesaj, yoksa null. */

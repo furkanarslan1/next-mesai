@@ -93,8 +93,9 @@ export default function SetupPage() {
                   </p>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="name">Ad Soyad</Label>
+                  <Label htmlFor="name">Görünen ad</Label>
                   <Input id="name" required maxLength={MAX_NAME} autoComplete="name" value={name ?? profile?.full_name ?? ""} onChange={(e) => setName(e.target.value)} />
+                  <p className="text-xs text-muted-foreground">Yöneticin seni bu adla görür. İstersen yalnızca adını yazabilirsin.</p>
                 </div>
                 {/* Koşulların kabulü zorunlu ve kaydedilir (sürüm + tarih). Aydınlatma metni onaylatılmaz, yalnızca sunulur (KVKK). */}
                 <label className="flex cursor-pointer items-start gap-3 text-sm leading-snug">

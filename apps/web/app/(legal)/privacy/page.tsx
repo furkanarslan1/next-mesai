@@ -17,8 +17,9 @@ export default function PrivacyPage() {
       <h2>Hangi verileri işliyoruz?</h2>
       <ul>
         <li>
-          <b>Hesap bilgileri:</b> e-posta adresin ve adın. <b>Google ile giriş</b> yaparsan Google bize e-posta adresini,
-          adını ve profil fotoğrafının bağlantısını iletir; profil fotoğrafını kullanmıyor ve göstermiyoruz. E-posta ve şifreyle
+          <b>Hesap bilgileri:</b> e-posta adresin ve görünen adın (istersen yalnızca adını yazabilirsin). <b>Google ile giriş</b>
+          yaparsan Google bize e-posta adresini, adını ve profil fotoğrafının bağlantısını iletir; profil fotoğrafı bağlantısını
+          kullanmıyoruz ve saklamadan sileriz. E-posta ve şifreyle
           giriş yapan hesaplarda şifre yalnızca geri çevrilemez biçimde (özetlenmiş) saklanır, kimse göremez.
         </li>
         <li><b>Çalışma kayıtları:</b> mesai saatleri, izin, devamsızlık ve resmi tatil kayıtları, notların, çalışma saatin ve vardiya bilgin.</li>
