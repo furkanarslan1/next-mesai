@@ -417,27 +417,29 @@ body {
 }
 
 /* =====================================================================
-   Koyu tema: aynı palet (071B2B zemin, 131B2B yüzey, CFEAE0 metin/vurgu, 5B91A3 ikincil)
+   Koyu tema: 071B2B zemin, kartlar zeminden belirgin açık (15283C), CFEAE0 vurgu, 5B91A3 ikincil.
+   2026-11-29: kart/zemin farkı 1.02'den 1.17'ye, soluk yazı okunurluğu 5.4'ten 7.7'ye çıkarıldı (WCAG oranı).
+   Mobil: apps/mobile/src/theme/index.ts (aynı değerler).
    ===================================================================== */
 :root { --fill: var(--navy); }
 .dark {
   --fill: color-mix(in oklch, var(--teal) 42%, var(--navy));
   --background: var(--ink);
-  --foreground: color-mix(in oklch, var(--mint) 88%, white);
-  --card: var(--navy);
-  --card-foreground: color-mix(in oklch, var(--mint) 88%, white);
-  --popover: var(--navy);
-  --popover-foreground: color-mix(in oklch, var(--mint) 88%, white);
+  --foreground: #e3f3ec;
+  --card: #15283c;
+  --card-foreground: #e3f3ec;
+  --popover: #15283c;
+  --popover-foreground: #e3f3ec;
   --primary: var(--mint);
   --primary-foreground: var(--ink);
-  --secondary: color-mix(in oklch, var(--teal) 18%, var(--navy));
+  --secondary: #223a52;
   --secondary-foreground: var(--mint);
-  --muted: color-mix(in oklch, var(--teal) 13%, var(--navy));
-  --muted-foreground: color-mix(in oklch, var(--mint) 62%, var(--navy));
-  --accent: color-mix(in oklch, var(--teal) 22%, var(--navy));
+  --muted: #1e3349;
+  --muted-foreground: #a6bfbf;
+  --accent: #27425c;
   --accent-foreground: var(--mint);
-  --border: color-mix(in oklch, var(--teal) 26%, var(--navy));
-  --input: color-mix(in oklch, var(--teal) 32%, var(--navy));
+  --border: #30495f;
+  --input: #3a5671;
   --ring: color-mix(in oklch, var(--teal) 60%, transparent);
   --destructive: oklch(0.7 0.19 22);
   --shadow-soft: 0 1px 2px oklch(0 0 0 / 40%), 0 14px 34px oklch(0 0 0 / 35%);
@@ -448,7 +450,7 @@ body {
   background: var(--card);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border: 1px solid color-mix(in oklch, var(--teal) 20%, transparent);
+  border: 1px solid var(--border);
   box-shadow: var(--shadow-soft);
 }
 .dark .glass-nav { box-shadow: 0 2px 4px oklch(0 0 0 / 45%), 0 18px 44px oklch(0 0 0 / 55%); }
@@ -481,7 +483,7 @@ select { font-size: 1rem; }
 }
 .dark {
   --tint: var(--mint);
-  --hairline: color-mix(in oklch, var(--mint) 12%, transparent);
+  --hairline: color-mix(in oklch, var(--mint) 16%, transparent);
   --bar-bg: color-mix(in oklch, var(--ink) 72%, transparent);
 }
 
@@ -507,7 +509,7 @@ select { font-size: 1rem; }
   box-shadow: 0 0 0 0.5px var(--hairline), 0 2px 6px color-mix(in oklch, var(--ink) 6%, transparent), 0 18px 44px color-mix(in oklch, var(--ink) 16%, transparent);
 }
 .dark .glass-nav {
-  background: color-mix(in oklch, var(--navy) 72%, transparent);
+  background: color-mix(in oklch, var(--card) 80%, transparent);
   -webkit-backdrop-filter: blur(28px) saturate(1.9);
   backdrop-filter: blur(28px) saturate(1.9);
 }
