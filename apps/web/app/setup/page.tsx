@@ -6,7 +6,7 @@ import {
 } from "@mesai/core/auth";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Clock } from "lucide-react";
+import { BrandMark } from "@/components/mesai/brand-mark";
 import { createClient } from "@/lib/supabase/client";
 import { load, resetStore, useProfile } from "@/lib/store";
 import { Onboarding } from "@/components/mesai/onboarding";
@@ -65,8 +65,8 @@ export default function SetupPage() {
   return (
     <main className="mx-auto flex min-h-svh w-full max-w-md flex-col justify-center gap-6 p-5 pt-[calc(1.25rem+env(safe-area-inset-top))]">
       <div className="text-center">
-        <div className="glass mx-auto mb-4 grid size-16 place-items-center text-primary">
-          <Clock className="size-8" />
+        <div className="mx-auto mb-4 grid size-20 place-items-center rounded-[22.5%] bg-gradient-to-br from-[#1d2a44] to-[#0a1220] shadow-lg">
+          <BrandMark className="size-16" />
         </div>
         <h1 className="text-3xl font-bold tracking-tight">Hoş geldin</h1>
         <p className="text-muted-foreground">Birkaç bilgiyle hesabını hazırlayalım.</p>

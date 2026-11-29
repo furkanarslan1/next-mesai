@@ -1,6 +1,6 @@
 import { authErrorText } from "@mesai/core/auth";
 import { openLegal } from "@/lib/legal";
-import { Clock } from "@/components/icons";
+import { BrandMark } from "@/components/brand-mark";
 import { GoogleIcon } from "@/components/google-icon";
 import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Pressable, ScrollView, type TextInputInstance, View } from "react-native";
@@ -93,9 +93,9 @@ export default function Login() {
       <ScrollView keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ flexGrow: 1, justifyContent: "center", gap: 24, padding: 20, paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20, width: "100%", maxWidth: 384, alignSelf: "center" }}>
         <View style={{ alignItems: "center" }}>
-          <View style={{ width: 64, height: 64, marginBottom: 16, borderRadius: 32, alignItems: "center", justifyContent: "center",
-            backgroundColor: c.card, borderWidth: 1, borderColor: c.cardBorder, boxShadow: c.shadow.card }}>
-            <Clock size={32} color={c.primary} />
+          <View style={{ width: 80, height: 80, marginBottom: 16, borderRadius: 18, alignItems: "center", justifyContent: "center",
+            backgroundColor: "#131b2b", boxShadow: c.shadow.card }}>
+            <BrandMark size={64} />
           </View>
           <Txt style={{ fontSize: 30, lineHeight: 36, fontWeight: "700", letterSpacing: -0.75 }}>Mesai Kumbarası</Txt>
           <Txt muted style={{ fontSize: 16, lineHeight: 24, textAlign: "center" }}>Mesaini, hedefini ve gelirini tek yerde takip et.</Txt>

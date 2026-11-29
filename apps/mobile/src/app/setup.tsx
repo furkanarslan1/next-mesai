@@ -5,7 +5,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Pressable, ScrollView, type ScrollViewInstance, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Clock } from "@/components/icons";
+import { BrandMark } from "@/components/brand-mark";
 import { Segmented } from "@/components/form";
 import { Onboarding } from "@/components/onboarding";
 import { PayStep, WorkStep } from "@/components/setup-steps";
@@ -73,9 +73,9 @@ export default function Setup() {
       <ScrollView ref={scroll} keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ flexGrow: 1, justifyContent: "center", gap: 24, padding: 20, paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20, width: "100%", maxWidth: 448, alignSelf: "center" }}>
         <View style={{ alignItems: "center" }}>
-          <View style={{ width: 64, height: 64, marginBottom: 16, borderRadius: 32, alignItems: "center", justifyContent: "center",
-            backgroundColor: c.card, borderWidth: 1, borderColor: c.cardBorder, boxShadow: c.shadow.card }}>
-            <Clock size={32} color={c.primary} />
+          <View style={{ width: 80, height: 80, marginBottom: 16, borderRadius: 18, alignItems: "center", justifyContent: "center",
+            backgroundColor: "#131b2b", boxShadow: c.shadow.card }}>
+            <BrandMark size={64} />
           </View>
           <Txt style={{ fontSize: 30, lineHeight: 36, fontWeight: "700", letterSpacing: -0.75 }}>Hoş geldin</Txt>
           <Txt muted style={{ fontSize: 16, lineHeight: 24, textAlign: "center" }}>Birkaç bilgiyle hesabını hazırlayalım.</Txt>
