@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 // Güvenlik başlıkları: başka sitenin uygulamayı çerçeve içinde açıp tıklatmasını (clickjacking),
 // tarayıcının dosya türü tahminini ve gereksiz donanım izinlerini kapatır. HSTS'yi Vercel zaten ekliyor.
@@ -32,4 +33,14 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Sentry: kaynak haritaları yalnızca SENTRY_AUTH_TOKEN varsa (Vercel ortam değişkeni) yüklenir; yoksa derleme normal sürer.
+// Organizasyon AB bölgesinde (de.sentry.io).
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  sentryUrl: "https://de.sentry.io/",
+  silent: !process.env.CI,
+  widenClientFileUpload: true,
+  telemetry: false,
+});

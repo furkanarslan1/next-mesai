@@ -242,3 +242,13 @@ sonra **kurulum ekranında** sorulur (web `/setup`, mobil `setup.tsx`) ve `compl
 - Mağaza formları: App Store "App Privacy" ve Google Play "Data safety" bu metinle aynı olmalı
   (iletişim: e-posta, ad; finans: maaş/gelir-gider; sağlık: raporlu gün (isteğe bağlı); kullanıcı içeriği: notlar;
   takip yok, reklam yok, veri satışı yok, hesap silme var).
+
+## 14. Sentry hata raporlama (2026-11-29)
+
+- Kod: web `sentry.shared.ts` + `instrumentation*.ts` + `app/global-error.tsx`, mobil `src/lib/sentry.ts` (`Sentry.wrap`).
+  Ortak temizlik `@mesai/core/sentry` (kullanıcı, çerez, gövde, adres sorgusu, konsol gönderilmez). DSN yoksa kapalı.
+- Ortam değişkenleri: web `NEXT_PUBLIC_SENTRY_DSN` (+ kaynak haritaları için `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`
+  Vercel'de), mobil `EXPO_PUBLIC_SENTRY_DSN` (EAS preview + production).
+- Mobil kaynak haritaları için `@sentry/react-native/expo` eklentisi ve `metro.config.js` (getSentryExpoConfig) organizasyon
+  belli olunca eklenecek; `SENTRY_AUTH_TOKEN` EAS'te "sensitive". Yerel modül → yeni APK gerekir.
+- Mağaza formları: `docs/store-privacy-forms.md`.
