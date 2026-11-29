@@ -5,3 +5,6 @@ packages:
 allowBuilds:
   sharp: false
   unrs-resolver: false
+  # Sentry CLI'nin indirme script'i gerekmez: ikili dosya platform paketlerinden (@sentry/cli-<platform>) gelir.
+  # Karar yazılmazsa pnpm CI'da (Vercel, EAS) kurulumu ERR_PNPM_IGNORED_BUILDS ile durdurur.
+  "@sentry/cli": false
