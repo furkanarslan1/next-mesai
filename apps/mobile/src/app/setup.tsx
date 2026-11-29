@@ -13,6 +13,7 @@ import { Button, Card, Field, Txt } from "@/components/ui";
 import { signOutGoogle } from "@/lib/google";
 import { load, resetStore, useProfile } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
+import { openLegal } from "@/lib/legal";
 import { useColors } from "@/theme";
 
 type Role = "employee" | "manager";
@@ -32,6 +33,7 @@ export default function Setup() {
   const [sched, setSched] = useState<WorkSchedule>(DEFAULT_SCHEDULE);
   const [pay, setPay] = useState<SignupPay>(DEFAULT_SIGNUP_PAY);
   const [shortcutHours, setShortcutHours] = useState<number[]>(DEFAULT_SHORTCUT_HOURS);
+  const [terms, setTerms] = useState(false);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
@@ -45,6 +47,7 @@ export default function Setup() {
   async function submit() {
     setMsg("");
     if (step === 1 && !fullName) return setMsg("Adını gir.");
+    if (step === 1 && !terms) return setMsg("Devam etmek için Kullanım Koşulları’nı kabul etmelisin.");
     if (step < last) return setStep((step + 1) as 2 | 3);
     setBusy(true);
     const problem = await completeSetup(supabase, signupData({ name: fullName, role, sched, pay, shortcutHours }));
@@ -93,6 +96,21 @@ export default function Setup() {
               </View>
               <Field label="Ad Soyad" value={name ?? profile?.full_name ?? ""} onChangeText={setName} maxLength={MAX_NAME}
                 autoCapitalize="words" autoComplete="name" textContentType="name" returnKeyType="next" onSubmitEditing={() => void submit()} />
+              {/* Koşulların kabulü zorunlu ve kaydedilir (sürüm + tarih). Aydınlatma metni onaylatılmaz, yalnızca sunulur (KVKK). */}
+              <Pressable onPress={() => setTerms(!terms)} accessibilityRole="checkbox" accessibilityState={{ checked: terms }}
+                accessibilityLabel="Kullanım Koşulları’nı okudum ve kabul ediyorum" hitSlop={6}
+                style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>
+                <View style={{ width: 22, height: 22, marginTop: 1, borderRadius: 6, borderWidth: 2, alignItems: "center", justifyContent: "center",
+                  borderColor: terms ? c.primary : c.mutedForeground, backgroundColor: terms ? c.primary : "transparent" }}>
+                  {terms ? <Txt style={{ fontSize: 14, lineHeight: 16, fontWeight: "700", color: c.primaryForeground }}>✓</Txt> : null}
+                </View>
+                <Txt style={{ flex: 1, fontSize: 14, lineHeight: 20 }}>
+                  <Txt onPress={() => openLegal("terms")} style={{ fontSize: 14, color: c.primary, textDecorationLine: "underline" }}>Kullanım Koşulları</Txt>’nı okudum ve kabul ediyorum.
+                </Txt>
+              </Pressable>
+              <Txt muted style={{ fontSize: 12, lineHeight: 17 }}>
+                Kişisel verilerinin nasıl işlendiği: <Txt onPress={() => openLegal("privacy")} style={{ fontSize: 12, color: c.primary, textDecorationLine: "underline" }}>Gizlilik Politikası ve KVKK Aydınlatma Metni</Txt>
+              </Txt>
             </>
           ) : step === 2 ? (
             <WorkStep sched={sched} setSched={setSched} pay={pay} setPay={setPay} shortcutHours={shortcutHours} setShortcutHours={setShortcutHours} />

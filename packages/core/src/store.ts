@@ -37,7 +37,7 @@ interface State {
 const COLS = {
   entries: "id,work_date,type,hours,note,start_time,end_time,shortcut_id",
   finance: "id,month,kind,category,amount,spent_on,recurring,ends_month",
-  profile: "id,full_name,role,invite_code,setup_done",
+  profile: "id,full_name,role,invite_code,setup_done,health_consent_at",
   shortcuts: "id,label,hours,sort,start_time,end_time",
 } as const;
 
@@ -61,7 +61,15 @@ export interface StoreConfig {
    * gösterilir, arka planda tazelenir. Mobilde AsyncStorage, web'de localStorage.
    */
   persist?: { read: () => Promise<string | null>; write: (s: string) => void; clear: () => void };
+  /**
+   * "Raporlu" kaydı eklenmeden önce, açık rıza yoksa kullanıcıya sorar (web/mobil kendi penceresini açar).
+   * true: rıza verdi. Verilmezse kayıt eklenmez.
+   */
+  requestHealthConsent?: () => Promise<boolean>;
 }
+
+/** Rıza verilmediğinde atılan hata (Türkçe: errorText olduğu gibi gösterir). */
+export const HEALTH_CONSENT_DECLINED = "Raporlu kayıt eklenmedi: sağlık verisi için açık rıza verilmedi.";
 let config: StoreConfig | null = null;
 const createClient = () => {
   if (!config) throw new Error("configureStore çağrılmadan veri okunamaz");
@@ -389,7 +397,36 @@ async function retypeDayWork(date: string, from: EntryType, to: EntryType) {
   }
 }
 
+/**
+ * "Raporlu" (sağlık verisi sayılabilir) kayıt eklenecekse ve rıza yoksa önce sorulur; verilirse kaydedilir (KVKK m.6).
+ * Profil henüz okunmadıysa önce okunur. Soracak pencere yoksa (testler) engellenmez.
+ */
+async function ensureHealthConsent(rows: { type: string }[]) {
+  if (!rows.some((r) => r.type === "sick")) return;
+  if (!state.profile) await load.profile(true);
+  if (!state.profile || state.profile.health_consent_at || !config?.requestHealthConsent) return;
+  // Sütun henüz yoksa (migration 0021 öncesi) sorulmaz
+  if (!("health_consent_at" in state.profile)) return;
+  if (!(await config.requestHealthConsent())) throw new Error(HEALTH_CONSENT_DECLINED);
+  await mutate.setHealthConsent(true);
+}
+
 export const mutate = {
+  /** Raporlu gün rızası: ver ya da geri çek. Geri çekilince sunucu raporlu kayıtları siler, önbellekten de düşülür. */
+  async setHealthConsent(given: boolean) {
+    const { error } = await createClient().rpc("set_health_consent", { given });
+    if (error) throw error;
+    if (state.profile) {
+      const profile = { ...state.profile, health_consent_at: given ? new Date().toISOString() : null };
+      set({ profile });
+      config?.saveProfile?.(profile);
+    }
+    if (!given) {
+      const entries: Record<string, Entry[]> = {};
+      for (const [k, list] of Object.entries(state.entries)) entries[k] = list.filter((e) => e.type !== "sick");
+      set({ entries });
+    }
+  },
   patchSettings(patch: Partial<Settings>) {
     if (state.settings) set({ settings: { ...state.settings, ...patch } });
   },
@@ -399,6 +436,7 @@ export const mutate = {
     mutate.patchSettings(patch);
   },
   async addEntry(row: Omit<Entry, "id">) {
+    await ensureHealthConsent([row]);
     writes++;
     const { data, error } = await createClient().from("entries").insert(row).select().single();
     writes++;
@@ -414,6 +452,7 @@ export const mutate = {
   /** Birden çok kaydı tek istekte ekler (toplu izin). Tatil işareti eklenen günlerin mesaisi tatil mesaisine döner. */
   async addEntries(rows: Omit<Entry, "id">[]) {
     if (!rows.length) return [];
+    await ensureHealthConsent(rows);
     writes++;
     const { data, error } = await createClient().from("entries").insert(rows).select();
     writes++;

@@ -52,7 +52,7 @@ export default function DataScreen() {
       const n = await restoreBackup(supabase, await readText(pick.assets[0].uri));
       await mutate.refresh.all();
       haptic("success");
-      toast.success(`Geri yüklendi: ${n.entries} kayıt, ${n.shortcuts} kısayol, ${n.finance} gelir/gider, ${n.payslips} bordro`, { duration: 4000 });
+      toast.success(`Geri yüklendi: ${n.entries} kayıt, ${n.shortcuts} kısayol, ${n.finance} gelir/gider, ${n.payslips} bordro${n.skippedSick ? ` (${n.skippedSick} raporlu kayıt açık rıza olmadığı için atlandı)` : ""}`, { duration: 4000 });
     } catch (e) {
       toast.error(e instanceof SyntaxError ? "Bu dosya geçerli bir JSON yedeği değil" : errorText(e, "Geri yükleme başarısız"));
     } finally { setBusy(false); }

@@ -25,13 +25,16 @@ export default function SupportPage() {
         Brüt ↔ net hesabı güncel bordro parametreleriyle yaklaşık sonuç verir. Hesaplamalar bilgi amaçlıdır; resmi bordron esastır.
       </p>
 
-      <h3 className="mt-4 font-semibold">Şifremi unuttum</h3>
-      <p>Giriş ekranında “Şifremi unuttum”a dokun; e-postana sıfırlama bağlantısı gelir. Giriş yapmışsan Ayarlar → Hesap → Şifreyi değiştir.</p>
+      <h3 className="mt-4 font-semibold">Nasıl giriş yaparım? Şifremi unuttum</h3>
+      <p>
+        Giriş ekranında “Google ile devam et”e dokun; şifre gerekmez. E-posta ve şifreyle açılmış eski bir hesabın varsa
+        “E-posta ile giriş yap”ı seç; şifreni unuttuysan oradaki “Şifremi unuttum” ile e-postana sıfırlama bağlantısı gelir.
+      </p>
 
       <h3 className="mt-4 font-semibold">Verilerim güvende mi? Yöneticim maaşımı görür mü?</h3>
       <p>
         Verilerin yalnızca senin hesabında saklanır; reklam ve takip yoktur. Bir yöneticiye bağlanırsan yalnızca adını ve
-        mesai/izin kayıtlarını görür; maaş, ücret, hedef ve gelir-gider bilgilerin asla gösterilmez.
+        mesai/izin kayıtlarının tarih, tür ve saatlerini görür; notların, maaş, ücret, hedef ve gelir-gider bilgilerin asla gösterilmez.
         Ayrıntılar: <a href="/privacy">Gizlilik politikası</a>.
       </p>
 
@@ -39,7 +42,7 @@ export default function SupportPage() {
       <p>Ayarlar → Yedekle ve geri yükle’den JSON yedeği, Raporlar’dan Excel / PDF / CSV çıktısı alabilirsin.</p>
 
       <h3 className="mt-4 font-semibold">Hesabımı nasıl silerim?</h3>
-      <p>Ayarlar → Hesap → Hesabı sil. Uygulamaya erişemiyorsan: <a href="/delete-account">Hesap ve veri silme</a>.</p>
+      <p>Ayarlar → Hesap → Hesabımı sil. Uygulamaya erişemiyorsan: <a href="/delete-account">Hesap ve veri silme</a>.</p>
     </>
   );
 }

@@ -5,14 +5,16 @@ import { Skeleton } from "@/components/skeleton";
 import { KeyRound, LogOut } from "@/components/icons";
 import { useState } from "react";
 import { TextInput, View } from "react-native";
-import { Dialog } from "@/components/dialog";
+import { confirm as confirmDialog, Dialog } from "@/components/dialog";
+import { FormSection, SwitchRow } from "@/components/form";
+import { requestHealthConsent } from "@/lib/consent";
 import { SettingsGroup, SettingsRow } from "@/components/settings-list";
 import { toast } from "@/components/toast";
 import { Button, Screen, Txt } from "@/components/ui";
 import { useSession } from "@/lib/auth";
 import { signOutGoogle } from "@/lib/google";
 import { haptic } from "@/lib/haptics";
-import { load, resetStore, useProfile } from "@/lib/store";
+import { load, mutate, resetStore, useProfile } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
 import { radius, useColors } from "@/theme";
 
@@ -81,6 +83,7 @@ export default function AccountScreen() {
           {withPassword ? <SettingsRow icon={KeyRound} color="#e08a3c" label="Şifreyi değiştir" onPress={() => setPwOpen(true)} /> : null}
           <SettingsRow icon={LogOut} color="#7f8f9c" label="Çıkış yap" onPress={() => void signOut()} />
         </SettingsGroup>
+        {profile.role === "employee" && "health_consent_at" in profile ? <HealthConsentSetting given={!!profile.health_consent_at} /> : null}
         <SettingsGroup footer="Mesai kayıtların, ayarların, gelir-gider ve bordroların kalıcı olarak silinir. İstersen önce yedek indir.">
           <SettingsRow label="Hesabımı sil" destructive onPress={() => { setTyped(""); setConfirm(true); }} />
         </SettingsGroup>
@@ -147,5 +150,34 @@ function PasswordDialog({ open, onClose }: { open: boolean; onClose: () => void 
         <Button title="Kaydet" size="md" style={{ flex: 1 }} loading={busy} disabled={busy || !current || !next || !again} onPress={() => void submit()} />
       </View>
     </Dialog>
+  );
+}
+
+/**
+ * Raporlu gün (sağlık verisi) açık rızası: ver ya da geri çek (KVKK m.6). Geri çekilince tüm raporlu kayıtlar silinir.
+ * Web: settings-sections HealthConsentSetting.
+ */
+function HealthConsentSetting({ given }: { given: boolean }) {
+  const [busy, setBusy] = useState(false);
+  async function set(v: boolean) {
+    if (v && !(await requestHealthConsent())) return;
+    setBusy(true);
+    try {
+      await mutate.setHealthConsent(v);
+      toast.success(v ? "Rıza verildi" : "Rıza geri çekildi, raporlu kayıtların silindi");
+    } catch (e) { toast.error(errorText(e, "Kaydedilemedi")); }
+    setBusy(false);
+  }
+  return (
+    <FormSection title="Gizlilik" footer={given
+      ? "Raporlu gün kayıtların yalnızca hesaplamalar için saklanıyor. Rızanı geri çekersen tüm raporlu kayıtların silinir."
+      : "Raporlu gün eklemek için açık rıza gerekir. İlk raporlu kaydında da sorulur."}>
+      <SwitchRow label="Raporlu gün kaydı" hint="Sağlık verisi için açık rıza" value={given}
+        onChange={(v) => {
+          if (busy) return;
+          if (v) void set(true);
+          else confirmDialog({ title: "Rıza geri çekilsin mi?", desc: "Tüm raporlu gün kayıtların kalıcı olarak silinir ve hesaplamalardan çıkar. Sonra yeniden rıza verip ekleyebilirsin.", yes: "Geri çek ve sil", no: "Vazgeç", run: () => void set(false) });
+        }} />
+    </FormSection>
   );
 }

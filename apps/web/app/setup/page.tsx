@@ -31,6 +31,7 @@ export default function SetupPage() {
   const [sched, setSched] = useState<WorkSchedule>(DEFAULT_SCHEDULE);
   const [pay, setPay] = useState<SignupPay>(DEFAULT_SIGNUP_PAY);
   const [shortcutHours, setShortcutHours] = useState<number[]>(DEFAULT_SHORTCUT_HOURS);
+  const [terms, setTerms] = useState(false);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -45,6 +46,7 @@ export default function SetupPage() {
     e.preventDefault();
     setMsg("");
     if (step === 1 && !fullName) return setMsg("Adını gir.");
+    if (step === 1 && !terms) return setMsg("Devam etmek için Kullanım Koşulları’nı kabul etmelisin.");
     if (step < last) { setStep((step + 1) as 2 | 3); window.scrollTo({ top: 0 }); return; }
     setBusy(true);
     const problem = await completeSetup(createClient(), signupData({ name: fullName, role, sched, pay, shortcutHours }));
@@ -94,6 +96,14 @@ export default function SetupPage() {
                   <Label htmlFor="name">Ad Soyad</Label>
                   <Input id="name" required maxLength={MAX_NAME} autoComplete="name" value={name ?? profile?.full_name ?? ""} onChange={(e) => setName(e.target.value)} />
                 </div>
+                {/* Koşulların kabulü zorunlu ve kaydedilir (sürüm + tarih). Aydınlatma metni onaylatılmaz, yalnızca sunulur (KVKK). */}
+                <label className="flex cursor-pointer items-start gap-3 text-sm leading-snug">
+                  <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--primary)]" />
+                  <span><a href="/terms" target="_blank" className="underline">Kullanım Koşulları</a>’nı okudum ve kabul ediyorum.</span>
+                </label>
+                <p className="text-xs text-muted-foreground">
+                  Kişisel verilerinin nasıl işlendiği: <a href="/privacy" target="_blank" className="underline">Gizlilik Politikası ve KVKK Aydınlatma Metni</a>
+                </p>
               </>
             ) : step === 2 ? (
               <WorkStep sched={sched} setSched={setSched} pay={pay} setPay={setPay} shortcutHours={shortcutHours} setShortcutHours={setShortcutHours} />

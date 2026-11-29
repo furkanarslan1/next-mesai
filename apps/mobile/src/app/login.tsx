@@ -108,7 +108,7 @@ export default function Login() {
               {msg ? <Txt accessibilityRole="alert" style={{ fontSize: 14, lineHeight: 20, color: c.destructive }}>{msg}</Txt> : null}
               {/* Hesap açarken koşullar ve gizlilik metni (KVKK aydınlatma) */}
               <Txt muted style={{ fontSize: 12, lineHeight: 17, textAlign: "center" }}>
-                Devam ederek <Txt onPress={() => openLegal("terms")} style={legalLink}>Kullanım Koşulları</Txt>’nı kabul etmiş olursun. Verilerinin nasıl işlendiği <Txt onPress={() => openLegal("privacy")} style={legalLink}>Gizlilik Politikası ve KVKK Aydınlatma Metni</Txt>’nde.
+                Yeni hesapta <Txt onPress={() => openLegal("terms")} style={legalLink}>Kullanım Koşulları</Txt> ilk girişte onayına sunulur. Verilerinin nasıl işlendiği <Txt onPress={() => openLegal("privacy")} style={legalLink}>Gizlilik Politikası ve KVKK Aydınlatma Metni</Txt>’nde.
               </Txt>
               {link("E-posta ile giriş yap", () => { setEmailOpen(true); clear(); })}
             </>

@@ -12,6 +12,7 @@ import { backupTables, collectBackup } from "@mesai/core/backup";
 import { download, nextDownload, toCSV } from "@/lib/backup";
 import { restoreBackup } from "@/lib/restore";
 import { haptic } from "@/lib/haptics";
+import { requestHealthConsent } from "@/lib/consent";
 import { parseNum } from "@mesai/core/num";
 import { load, mutate, resetStore, useLinks, useProfile, useSettings, useShortcuts } from "@/lib/store";
 import { SHIFTS, type Settings } from "@mesai/core/types";
@@ -225,7 +226,7 @@ export function DataSettings() {
       const c = await restoreBackup(await file.text());
       await mutate.refresh.all();
       haptic("success");
-      toast.success(`Geri yüklendi: ${c.entries} kayıt, ${c.shortcuts} kısayol, ${c.finance} gelir/gider, ${c.payslips} bordro`);
+      toast.success(`Geri yüklendi: ${c.entries} kayıt, ${c.shortcuts} kısayol, ${c.finance} gelir/gider, ${c.payslips} bordro${c.skippedSick ? ` (${c.skippedSick} raporlu kayıt açık rıza olmadığı için atlandı)` : ""}`);
     } catch (e) {
       toast.error(errorText(e, "Geri yükleme başarısız"));
     } finally { setBusy(false); }
@@ -311,6 +312,7 @@ export function AccountSettings() {
         <SettingsRow icon={LogOut} color="#7f8f9c" label="Çıkış yap" onClick={signOut} />
       </SettingsGroup>
       <PasswordDialog open={pwOpen} onOpenChange={setPwOpen} />
+      {profile.role === "employee" && "health_consent_at" in profile && <HealthConsentSetting given={!!profile.health_consent_at} />}
       <SettingsGroup footer="Mesai kayıtların, ayarların, gelir-gider ve bordroların kalıcı olarak silinir. İstersen önce yedek indir.">
         <SettingsRow label="Hesabımı sil" destructive onClick={() => { setTyped(""); setConfirm(true); }} />
       </SettingsGroup>
@@ -376,5 +378,46 @@ function PasswordDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/**
+ * Raporlu gün (sağlık verisi) açık rızası: ver ya da geri çek (KVKK m.6, rıza her zaman geri alınabilir).
+ * Geri çekilince tüm raporlu kayıtlar silinir. Mobil: profile/account.tsx HealthConsentSetting.
+ */
+function HealthConsentSetting({ given }: { given: boolean }) {
+  const [withdraw, setWithdraw] = useState(false);
+  const [busy, setBusy] = useState(false);
+  async function set(v: boolean) {
+    if (v && !(await requestHealthConsent())) return;
+    setBusy(true);
+    try {
+      await mutate.setHealthConsent(v);
+      toast.success(v ? "Rıza verildi" : "Rıza geri çekildi, raporlu kayıtların silindi");
+    } catch (e) { toast.error(errorText(e, "Kaydedilemedi")); }
+    setBusy(false);
+    setWithdraw(false);
+  }
+  return (
+    <>
+      <FormSection title="Gizlilik" footer={given
+        ? "Raporlu gün kayıtların yalnızca hesaplamalar için saklanıyor. Rızanı geri çekersen tüm raporlu kayıtların silinir."
+        : "Raporlu gün eklemek için açık rıza gerekir. İlk raporlu kaydında da sorulur."}>
+        <SwitchRow label="Raporlu gün kaydı" hint="Sağlık verisi için açık rıza" checked={given}
+          onChange={(v) => { if (busy) return; if (v) void set(true); else setWithdraw(true); }} />
+      </FormSection>
+      <Dialog open={withdraw} onOpenChange={setWithdraw}>
+        <DialogContent showCloseButton={false} className="gap-5 p-6 sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Rıza geri çekilsin mi?</DialogTitle>
+            <DialogDescription>Tüm raporlu gün kayıtların kalıcı olarak silinir ve hesaplamalardan çıkar. Sonra yeniden rıza verip ekleyebilirsin.</DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-2 gap-3">
+            <Button variant="secondary" className="h-12" autoFocus onClick={() => setWithdraw(false)}>Vazgeç</Button>
+            <Button className="h-12 bg-destructive text-white hover:bg-destructive/90" disabled={busy} onClick={() => void set(false)}>Geri çek ve sil</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

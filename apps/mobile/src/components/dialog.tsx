@@ -11,7 +11,7 @@ import { Button, Txt } from "./ui";
  * başlık 20px, açıklama 16px, altta yan yana iki büyük hap düğme (Hayır / Evet).
  * Arka plan hafif kararır ve bulanıklaşır; pencere yumuşak büyüyerek açılır.
  */
-export interface ConfirmOptions { title: string; desc?: string; yes: string; no?: string; run: () => void }
+export interface ConfirmOptions { title: string; desc?: string; yes: string; no?: string; run: () => void; /** Evet dışında kapanınca (Hayır, arka plan, geri tuşu) */ onNo?: () => void }
 
 let open: ((o: ConfirmOptions) => void) | null = null;
 export function confirm(o: ConfirmOptions) { open?.(o); }
@@ -33,6 +33,8 @@ export function ConfirmHost() {
     return () => { open = null; };
   }, [anim]);
 
+  // Evet'e basılmadan kapanırsa onNo çağrılır (cevap bekleyen istek açıkta kalmasın)
+  const dismiss = () => { const no = opts?.onNo; close(no); };
   const close = (then?: () => void) => {
     Animated.timing(anim, { toValue: 0, duration: 140, easing: Easing.in(Easing.cubic), useNativeDriver: true }).start(({ finished }) => {
       if (finished) setVisible(false);
@@ -41,10 +43,10 @@ export function ConfirmHost() {
   };
 
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={() => close()} statusBarTranslucent navigationBarTranslucent>
+    <Modal visible={visible} transparent animationType="none" onRequestClose={dismiss} statusBarTranslucent navigationBarTranslucent>
       <BlurView intensity={20} tint={dark ? "dark" : "light"} style={StyleSheet.absoluteFill} pointerEvents="none" />
       <Animated.View style={[StyleSheet.absoluteFill, { opacity: anim }]}>
-        <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.10)" }]} onPress={() => close()} accessibilityLabel="Kapat" />
+        <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.10)" }]} onPress={dismiss} accessibilityLabel="Kapat" />
       </Animated.View>
       <View pointerEvents="box-none" style={styles.center}>
         <Animated.View accessibilityRole="alert" style={[styles.card, {
@@ -56,7 +58,7 @@ export function ConfirmHost() {
             {opts?.desc ? <Txt muted style={{ fontSize: 16, lineHeight: 26 }}>{opts.desc}</Txt> : null}
           </View>
           <View style={{ flexDirection: "row", gap: 12 }}>
-            <Button title={opts?.no ?? "Hayır"} variant="secondary" size="xl" style={{ flex: 1 }} onPress={() => close()} />
+            <Button title={opts?.no ?? "Hayır"} variant="secondary" size="xl" style={{ flex: 1 }} onPress={dismiss} />
             <Button title={opts?.yes ?? "Evet"} size="xl" style={{ flex: 1 }}
               onPress={() => { const run = opts?.run; haptic(); close(run); }} />
           </View>

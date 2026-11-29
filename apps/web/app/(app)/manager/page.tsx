@@ -53,7 +53,8 @@ function ManagerView({ today }: { today: Date }) {
     const [{ data: ps }, es] = await Promise.all([
       supabase.from("profiles").select("id, full_name").in("id", ids),
       acceptedIds.length
-        ? fetchAll<Entry>((a, b) => supabase.from("entries").select("*").in("user_id", acceptedIds).gte("work_date", from).lte("work_date", to).order("work_date").order("id").range(a, b))
+        // Yönetici tabloyu doğrudan okuyamaz: team_entries() bağlı çalışanların kayıtlarını NOTSUZ verir (notlar çalışanda kalır)
+        ? fetchAll<Entry>((a, b) => supabase.rpc("team_entries", { p_from: from, p_to: to }).range(a, b))
         : Promise.resolve([] as Entry[]),
     ]);
     // Bekleyen isteklerde çalışan henüz onaylamadığı için adı görünmeyebilir (gizlilik)

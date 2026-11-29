@@ -102,7 +102,7 @@ export default function LoginPage() {
               </Button>
               {msg && <p role="alert" className="text-sm text-destructive">{msg}</p>}
               <p className="text-center text-xs text-muted-foreground">
-                Devam ederek <a href="/terms" target="_blank" className="underline">Kullanım Koşulları</a>’nı kabul etmiş olursun. Verilerinin nasıl işlendiği{" "}
+                Yeni hesapta <a href="/terms" target="_blank" className="underline">Kullanım Koşulları</a> ilk girişte onayına sunulur. Verilerinin nasıl işlendiği{" "}
                 <a href="/privacy" target="_blank" className="underline">Gizlilik Politikası ve KVKK Aydınlatma Metni</a>’nde.
               </p>
               <button type="button" className="w-full text-sm text-muted-foreground" onClick={() => { setEmailOpen(true); setMsg(""); }}>
