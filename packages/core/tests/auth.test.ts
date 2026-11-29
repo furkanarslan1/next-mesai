@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authErrorText, completeSetup, DEFAULT_SCHEDULE, DEFAULT_SIGNUP_PAY, hasPassword, needsSetup, signupData, TERMS_VERSION } from "../src/auth";
+import { authErrorText, completeSetup, DEFAULT_SCHEDULE, DEFAULT_SIGNUP_PAY, hasPassword, needsSetup, needsTerms, signupData, TERMS_VERSION } from "../src/auth";
 
 const base = { name: "Ali Veli", sched: DEFAULT_SCHEDULE, pay: DEFAULT_SIGNUP_PAY, shortcutHours: [2.5, 6.5] };
 
@@ -60,5 +60,18 @@ describe("şifre var mı", () => {
     expect(hasPassword({ app_metadata: { provider: "google", providers: ["google"] } })).toBe(false);
     expect(hasPassword({ app_metadata: { provider: "email" } })).toBe(true);
     expect(hasPassword(null)).toBe(false);
+  });
+});
+
+describe("koşullar onay ekranı", () => {
+  it("kurulmuş hesap güncel sürümü kabul etmediyse sorulur", () => {
+    expect(needsTerms({ setup_done: true, terms_version: null })).toBe(true);
+    expect(needsTerms({ setup_done: true, terms_version: "2020-01-01" })).toBe(true);
+    expect(needsTerms({ setup_done: true, terms_version: TERMS_VERSION })).toBe(false);
+  });
+  it("kurulum bekleyen hesapta (kurulumda soruluyor) ve eski önbellekte sorulmaz", () => {
+    expect(needsTerms({ setup_done: false, terms_version: null })).toBe(false);
+    expect(needsTerms({ setup_done: true })).toBe(false);
+    expect(needsTerms(null)).toBe(false);
   });
 });

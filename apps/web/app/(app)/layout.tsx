@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { BottomNav } from "@/components/mesai/bottom-nav";
 import { SetupGate } from "@/components/mesai/setup-gate";
+import { TermsGate } from "@/components/mesai/terms-gate";
 import { HealthConsentHost } from "@/components/mesai/health-consent";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -16,6 +17,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       {/* Geniş ekranda (xl+) kenar çubuğu sabit solda, içerik ekranın tam ortasında; Toaster flex kutusunun dışında: içindeki görünmez kutu da gap-6 boşluğu yiyordu ve içerik sola yaslanıyordu */}
       <Toaster />
       <SetupGate />
+      <TermsGate />
       <HealthConsentHost />
     </>
   );
