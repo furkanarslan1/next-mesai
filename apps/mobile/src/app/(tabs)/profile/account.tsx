@@ -71,10 +71,10 @@ export default function AccountScreen() {
   return (
     <Screen title="Hesap" back={back}>
       <View style={{ gap: 24 }}>
-        <SettingsGroup title="Ad Soyad">
+        <SettingsGroup title="Görünen ad" footer="Yöneticin seni bu adla görür. İstersen yalnızca adını yazabilirsin.">
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingVertical: 6 }}>
-            <TextInput maxFontSizeMultiplier={1.35} value={current} onChangeText={setValue} maxLength={60} placeholder="Ad Soyad" placeholderTextColor={c.mutedForeground}
-              accessibilityLabel="Ad Soyad" autoCapitalize="words" returnKeyType="done" onSubmitEditing={() => void saveName()}
+            <TextInput maxFontSizeMultiplier={1.35} value={current} onChangeText={setValue} maxLength={60} placeholder="Görünen ad" placeholderTextColor={c.mutedForeground}
+              accessibilityLabel="Görünen ad" autoCapitalize="words" returnKeyType="done" onSubmitEditing={() => void saveName()}
               style={{ flex: 1, minWidth: 0, height: 44, fontSize: 17, color: c.foreground, padding: 0 }} />
             {trimmed !== name ? <Button title="Kaydet" size="sm" disabled={busy || !trimmed} onPress={() => void saveName()} /> : null}
           </View>

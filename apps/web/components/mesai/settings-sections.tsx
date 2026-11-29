@@ -300,9 +300,9 @@ export function AccountSettings() {
 
   return (
     <div className="space-y-6">
-      <SettingsGroup title="Ad Soyad">
+      <SettingsGroup title="Görünen ad" footer="Yöneticin seni bu adla görür. İstersen yalnızca adını yazabilirsin.">
         <form className="flex items-center gap-2 px-4 py-1.5" onSubmit={(e) => { e.preventDefault(); void saveName(); }}>
-          <input value={current} onChange={(e) => setValue(e.target.value)} maxLength={60} aria-label="Ad Soyad" placeholder="Ad Soyad"
+          <input value={current} onChange={(e) => setValue(e.target.value)} maxLength={60} aria-label="Görünen ad" placeholder="Görünen ad"
             className="h-11 min-w-0 flex-1 bg-transparent text-[17px] outline-none" />
           {trimmed !== name && <Button type="submit" size="sm" disabled={busy || !trimmed}>Kaydet</Button>}
         </form>

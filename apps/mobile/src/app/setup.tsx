@@ -94,8 +94,9 @@ export default function Setup() {
                     : `Ekibindeki çalışanların mesai ve izin kayıtlarını görürsün (ücretlerini göremezsin). Ekip paneli web sitesinde (${WEB}). Bu seçim sonradan değişmez.`}
                 </Txt>
               </View>
-              <Field label="Ad Soyad" value={name ?? profile?.full_name ?? ""} onChangeText={setName} maxLength={MAX_NAME}
+              <Field label="Görünen ad" value={name ?? profile?.full_name ?? ""} onChangeText={setName} maxLength={MAX_NAME}
                 autoCapitalize="words" autoComplete="name" textContentType="name" returnKeyType="next" onSubmitEditing={() => void submit()} />
+              <Txt muted style={{ fontSize: 12, lineHeight: 16, marginTop: -8 }}>Yöneticin seni bu adla görür. İstersen yalnızca adını yazabilirsin.</Txt>
               {/* Koşulların kabulü zorunlu ve kaydedilir (sürüm + tarih). Aydınlatma metni onaylatılmaz, yalnızca sunulur (KVKK). */}
               <Pressable onPress={() => setTerms(!terms)} accessibilityRole="checkbox" accessibilityState={{ checked: terms }}
                 accessibilityLabel="Kullanım Koşulları’nı okudum ve kabul ediyorum" hitSlop={6}
