@@ -303,9 +303,12 @@ export default function Home() {
 
         {/* Mesai kısayolları */}
         <View style={{ gap: 8 }}>
-          <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" }}>
-            <Txt style={{ fontSize: 16, lineHeight: 24, fontWeight: "600" }}>Mesai kısayolları</Txt>
-            <Txt muted style={{ fontSize: 12, lineHeight: 16 }}>Ekle · tekrar dokun, geri al</Txt>
+          {/* Başlık ne yapılacağını söyler: bazı kullanıcılar kısayolların mesai eklediğini anlamıyordu */}
+          <View>
+            <Txt accessibilityRole="header" style={{ fontSize: 16, lineHeight: 24, fontWeight: "600" }}>Mesai ekle</Txt>
+            <Txt muted style={{ fontSize: 12, lineHeight: 16 }}>
+              {isToday ? "Bugün" : dayLabel} kaç saat mesai yaptıysan ona dokun; listede yoksa “Farklı mesai ekle”. Yanlış eklersen tekrar dokun, geri alınır.
+            </Txt>
           </View>
           <View style={{ gap: 12 }}>
             {shortcuts === null ? (

@@ -219,9 +219,12 @@ function HomeView({ today }: { today: Date }) {
       </div>
 
       <section className="space-y-2">
-        <div className="flex items-baseline justify-between">
-          <h2 className="font-semibold">Mesai kısayolları</h2>
-          <span className="text-xs text-muted-foreground">Ekle · tekrar dokun, geri al</span>
+        {/* Başlık ne yapılacağını söyler: bazı kullanıcılar kısayolların mesai eklediğini anlamıyordu */}
+        <div>
+          <h2 className="font-semibold">Mesai ekle</h2>
+          <p className="text-xs text-muted-foreground">
+            {date === todayStr ? "Bugün" : dayLabel} kaç saat mesai yaptıysan ona dokun; listede yoksa “Farklı mesai ekle”. Yanlış eklersen tekrar dokun, geri alınır.
+          </p>
         </div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
           {shortcuts === null && [0, 1].map((i) => <div key={i} className="glass r-lg h-24 animate-pulse" aria-busy />)}
