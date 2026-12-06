@@ -233,7 +233,7 @@ export default function CalendarScreen() {
                     ) : st ? (
                       <Txt style={{ marginTop: 4, fontSize: 10, lineHeight: 10, fontWeight: "500", color: st.text }}>{st.short}</Txt>
                     ) : bridgeSet.has(key) ? (
-                      <Txt style={{ marginTop: 4, fontSize: 10, lineHeight: 10, fontWeight: "500", color: amber }}>Köprü</Txt>
+                      <Txt style={{ marginTop: 4, fontSize: 10, lineHeight: 10, fontWeight: "500", color: amber }}>İzin al</Txt>
                     ) : null}
                     {worked > 0 && status ? <View style={{ position: "absolute", right: 4, top: 4, width: 6, height: 6, borderRadius: 3, backgroundColor: DOT[status.type] }} /> : null}
                   </Pressable>
@@ -269,11 +269,11 @@ export default function CalendarScreen() {
       {days.some((d) => bridgeSet.has(format(d, "yyyy-MM-dd"))) ? (
         <Txt muted style={{ fontSize: 12, lineHeight: 16 }}>
           <View style={{ width: 8, height: 8, borderRadius: 2, borderWidth: 1, borderStyle: "dashed", borderColor: "#fbbf24", marginRight: 4 }} />
-          Köprü: bu günlerde izin alırsan tatil uzar (aşağıda “Tatil fırsatları”)
+          Bu günlerde izin alırsan tatilin uzar (ayrıntısı aşağıda, “Tatil fırsatları”)
         </Txt>
       ) : null}
 
-      <BridgesCard bridges={bridges} onShow={showMonth} onPlan={planBridge} />
+      <BridgesCard bridges={bridges} today={todayStr} onShow={showMonth} onPlan={planBridge} />
 
       <DaySheet date={selected} entries={entries} userId={userId} onClose={() => setSelected(null)} />
 

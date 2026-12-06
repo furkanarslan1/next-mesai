@@ -104,10 +104,15 @@ export function holidayBridges(from: string, s: Week, opts: { days?: number; max
 const MONTHS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 const dm = (d: string) => `${Number(d.slice(8))} ${MONTHS[Number(d.slice(5, 7)) - 1]}`;
 
-/** "15–23 Mayıs", "30 Nisan – 3 Mayıs" */
-export function rangeText(a: string, b: string) {
-  if (a === b) return dm(a);
-  return a.slice(0, 7) === b.slice(0, 7) ? `${Number(a.slice(8))}–${dm(b)}` : `${dm(a)} – ${dm(b)}`;
+/**
+ * "15–23 Mayıs", "30 Nisan – 3 Mayıs". `today` verilirse bu yıldan farklı yıl yazılır: "6–14 Mart 2027",
+ * yıl değişen aralıkta iki uçta da: "28 Aralık 2026 – 3 Ocak 2027".
+ */
+export function rangeText(a: string, b: string, today?: string) {
+  const y = (d: string) => (today && d.slice(0, 4) !== today.slice(0, 4) ? ` ${d.slice(0, 4)}` : "");
+  if (a.slice(0, 4) !== b.slice(0, 4)) return `${dm(a)} ${a.slice(0, 4)} – ${dm(b)} ${b.slice(0, 4)}`;
+  if (a === b) return `${dm(a)}${y(a)}`;
+  return a.slice(0, 7) === b.slice(0, 7) ? `${Number(a.slice(8))}–${dm(b)}${y(b)}` : `${dm(a)} – ${dm(b)}${y(b)}`;
 }
 
 /** Ardışık günleri aralık olarak yazar: "20–21 Mayıs", "28 Ekim, 1 Kasım" */

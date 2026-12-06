@@ -11,7 +11,7 @@ import { Button, Card, Txt } from "./ui";
 export const useAmber = () => (useIsDark() ? "#fcd34d" : "#d97706");
 
 /** Takvimde "Tatil fırsatları" (web: components/mesai/bridges-card.tsx ile aynı). */
-export function BridgesCard({ bridges, onShow, onPlan }: { bridges: Bridge[]; onShow: (date: string) => void; onPlan: (o: BridgeOption) => void }) {
+export function BridgesCard({ bridges, today, onShow, onPlan }: { bridges: Bridge[]; today: string; onShow: (date: string) => void; onPlan: (o: BridgeOption) => void }) {
   const c = useColors();
   const amber = useAmber();
   const [all, setAll] = useState(false);
@@ -32,7 +32,7 @@ export function BridgesCard({ bridges, onShow, onPlan }: { bridges: Bridge[]; on
             style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
             <View style={{ flexShrink: 1 }}>
               <Txt numberOfLines={1} style={{ fontSize: 14, fontWeight: "500" }}>{b.holiday}</Txt>
-              <Txt muted style={{ fontSize: 12, lineHeight: 16 }}>{rangeText(b.best.from, b.best.to)}</Txt>
+              <Txt muted style={{ fontSize: 12, lineHeight: 16 }}>{rangeText(b.best.from, b.best.to, today)}</Txt>
             </View>
             <ChevronRight size={16} color={c.mutedForeground} />
           </Pressable>
@@ -41,7 +41,7 @@ export function BridgesCard({ bridges, onShow, onPlan }: { bridges: Bridge[]; on
               <View style={{ flexShrink: 1 }}>
                 <Txt style={{ fontSize: 14, fontWeight: "600", color: amber }}>{bridgeHeadline(o)}</Txt>
                 <Txt style={{ fontSize: 12, lineHeight: 16 }}>
-                  {i > 0 ? <Txt muted style={{ fontSize: 12 }}>{rangeText(o.from, o.to)} · </Txt> : null}{bridgeHow(o)}
+                  {i > 0 ? <Txt muted style={{ fontSize: 12 }}>{rangeText(o.from, o.to, today)} · </Txt> : null}{bridgeHow(o)}
                 </Txt>
               </View>
               {o.leave.length ? <Button title="İşaretle" size="sm" variant="secondary" onPress={() => onPlan(o)} /> : null}
