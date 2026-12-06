@@ -33,6 +33,8 @@ import { StatusIcon } from "@/components/status-icon";
 import { toast } from "@/components/toast";
 import { TodayCard } from "@/components/today-card";
 import { WeekCard } from "@/components/week-card";
+import { NextBridge } from "@/components/bridges-card";
+import { nextBridge } from "@mesai/core/bridges";
 import { noteMesaiAdded } from "@/lib/review";
 import { Button, Card, COMPACT_AT, CompactBar, Eyebrow, TAB_BAR_SPACE, Txt } from "@/components/ui";
 import { haptic } from "@/lib/haptics";
@@ -284,6 +286,8 @@ export default function Home() {
             <Button size="sm" variant="secondary" title="Tatil olarak işaretle" onPress={() => askStatus("holiday")} />
           </Card>
         ) : null}
+
+        {settings ? <NextBridge bridge={nextBridge(todayStr, settings)} /> : null}
 
         {settings && realEntries && userId ? (
           <GoalHero userId={userId} settings={settings} entries={entries} month={monthKey(parseISO(date))} monthLabel={format(parseISO(date), "LLLL yyyy", { locale: tr })}
