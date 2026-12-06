@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
 /** Takvimde "Tatil fırsatları": yaklaşan tatiller için köprü izinleri, tek dokunuşla izin olarak işaretlenir. */
-export function BridgesCard({ bridges, onShow, onPlan }: { bridges: Bridge[]; onShow: (date: string) => void; onPlan: (o: BridgeOption) => void }) {
+export function BridgesCard({ bridges, today, onShow, onPlan }: { bridges: Bridge[]; today: string; onShow: (date: string) => void; onPlan: (o: BridgeOption) => void }) {
   const [all, setAll] = useState(false);
   if (!bridges.length) return null;
   const list = all ? bridges : bridges.slice(0, 3);
@@ -25,7 +25,7 @@ export function BridgesCard({ bridges, onShow, onPlan }: { bridges: Bridge[]; on
               <button type="button" onClick={() => onShow(b.best.from)} className="flex w-full items-center justify-between gap-2 text-left" aria-label={`${b.holiday} ayını takvimde aç`}>
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-medium">{b.holiday}</span>
-                  <span className="block text-xs text-muted-foreground">{rangeText(b.best.from, b.best.to)}</span>
+                  <span className="block text-xs text-muted-foreground">{rangeText(b.best.from, b.best.to, today)}</span>
                 </span>
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               </button>
@@ -33,7 +33,7 @@ export function BridgesCard({ bridges, onShow, onPlan }: { bridges: Bridge[]; on
                 <div key={i} className="flex items-center justify-between gap-3 r-md bg-muted px-3 py-2">
                   <span className="min-w-0 text-xs">
                     <b className="block text-sm font-semibold text-amber-600 dark:text-amber-300">{bridgeHeadline(o)}</b>
-                    {i > 0 && <span className="text-muted-foreground">{rangeText(o.from, o.to)} · </span>}{bridgeHow(o)}
+                    {i > 0 && <span className="text-muted-foreground">{rangeText(o.from, o.to, today)} · </span>}{bridgeHow(o)}
                   </span>
                   {o.leave.length > 0 && <Button size="sm" variant="secondary" className="shrink-0" onClick={() => onPlan(o)}>İşaretle</Button>}
                 </div>

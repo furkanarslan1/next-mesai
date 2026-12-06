@@ -47,3 +47,11 @@ describe("ana sayfa köprüsü", () => {
     expect(nextBridge("2027-07-20", { saturday_off: true }, 30)).toBeUndefined();
   });
 });
+
+describe("aralık metninde yıl", () => {
+  it("bu yıldan farklıysa yıl yazılır", () => {
+    expect(rangeText("2027-03-06", "2027-03-14", "2026-12-06")).toBe("6–14 Mart 2027");
+    expect(rangeText("2027-03-06", "2027-03-14", "2027-01-10")).toBe("6–14 Mart");
+    expect(rangeText("2026-12-28", "2027-01-03", "2026-12-06")).toBe("28 Aralık 2026 – 3 Ocak 2027");
+  });
+});

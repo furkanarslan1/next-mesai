@@ -117,7 +117,7 @@ function CalendarView({ today }: { today: Date }) {
               const st = status ? STATUS_CELL[status.type] : null;
               return (
                 <button key={key} type="button" onClick={() => (picking ? togglePick(key) : setSelected(key))} aria-pressed={picking ? picked.includes(key) : undefined}
-                  aria-label={picking ? `${format(d, "d MMMM", { locale: tr })} seç` : `${format(d, "d MMMM", { locale: tr })} kayıtlarını aç`} title={[holidayName(key), bridgeSet.has(key) ? "Köprü izni önerisi" : null, ...list.map((e) => TYPE_META[e.type].label)].filter(Boolean).join(", ")}
+                  aria-label={picking ? `${format(d, "d MMMM", { locale: tr })} seç` : `${format(d, "d MMMM", { locale: tr })} kayıtlarını aç`} title={[holidayName(key), bridgeSet.has(key) ? "İzin önerisi: tatilini uzatır" : null, ...list.map((e) => TYPE_META[e.type].label)].filter(Boolean).join(", ")}
                   className={`relative flex aspect-square flex-col items-center justify-center r-md text-sm leading-none transition active:scale-95 ${picking && picked.includes(key) ? "ring-[3px] ring-primary ring-offset-2 ring-offset-card" : holidayName(key) ? "ring-2 ring-amber-400" : isToday ? "ring-2 ring-[var(--teal)] ring-offset-2 ring-offset-card" : bridgeSet.has(key) ? "outline-2 -outline-offset-2 outline-dashed outline-amber-400" : ""}`}
                   style={{ background: worked > 0 ? `color-mix(in oklch, var(--teal) ${Math.round(alpha * 100)}%, var(--fill))` : st ? st.bg : "var(--muted)", color: worked > 0 || st ? (strong ? "var(--ink)" : "oklch(0.99 0 0)") : "var(--foreground)" }}>
                   <span className={isToday ? "font-bold" : ""}>{format(d, "d")}</span>
@@ -129,7 +129,7 @@ function CalendarView({ today }: { today: Date }) {
                   ) : st ? (
                     <span className={`mt-1 text-[10px] font-medium ${st.text}`}>{st.short}</span>
                   ) : bridgeSet.has(key) ? (
-                    <span className="mt-1 text-[10px] font-medium text-amber-600 dark:text-amber-300">Köprü</span>
+                    <span className="mt-1 text-[10px] font-medium text-amber-600 dark:text-amber-300">İzin al</span>
                   ) : null}
                   {worked > 0 && status && <span className={`absolute right-1 top-1 size-1.5 rounded-full ${TYPE_META[status.type].color}`} />}
                 </button>
@@ -154,7 +154,7 @@ function CalendarView({ today }: { today: Date }) {
       {days.some((d) => bridgeSet.has(format(d, "yyyy-MM-dd"))) && (
         <p className="text-xs text-muted-foreground">
           <span className="mr-1 inline-block size-2 rounded-[2px] outline-1 outline-dashed outline-amber-400" />
-          Köprü: bu günlerde izin alırsan tatil uzar (aşağıda “Tatil fırsatları”)
+          Bu günlerde izin alırsan tatilin uzar (ayrıntısı aşağıda, “Tatil fırsatları”)
         </p>
       )}
       {picking && (
@@ -200,7 +200,7 @@ function CalendarView({ today }: { today: Date }) {
           </div>
         </div>
       )}
-      <BridgesCard bridges={bridges} onShow={(d) => { const m = parseISO(d); setDir(monthKey(m) > monthKey(month) ? 1 : -1); setMonth(m); stopPicking(); window.scrollTo({ top: 0, behavior: "smooth" }); }} onPlan={planBridge} />
+      <BridgesCard bridges={bridges} today={todayKey} onShow={(d) => { const m = parseISO(d); setDir(monthKey(m) > monthKey(month) ? 1 : -1); setMonth(m); stopPicking(); window.scrollTo({ top: 0, behavior: "smooth" }); }} onPlan={planBridge} />
       <DaySheet date={selected} entries={entries} userId={userId} onClose={() => setSelected(null)} />
       <div className="grid grid-cols-2 gap-3">
         <Card className="r-lg"><CardContent className="text-center"><p className="text-xs text-muted-foreground">Toplam mesai</p><p className="text-xl font-bold tabular-nums">{hrs(sum.hours)}</p></CardContent></Card>
