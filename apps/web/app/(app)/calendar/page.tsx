@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { addMonths, eachDayOfInterval, endOfMonth, format, getDay, parseISO, startOfMonth } from "date-fns";
 import { tr } from "date-fns/locale";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useMesai } from "@/lib/use-data";
-import { mutate, useProfile } from "@/lib/store";
+import { monthKey, mutate, useEntriesMap, useProfile } from "@/lib/store";
 import { toast } from "sonner";
 import { errorText } from "@mesai/core/errors";
 import { bulkPlan, SKIP_LABEL, type BulkType } from "@mesai/core/day";
@@ -13,6 +13,8 @@ import { haptic } from "@/lib/haptics";
 import { DaySheet } from "@/components/mesai/day-sheet";
 import { useToday } from "@/lib/now";
 import { holidayName } from "@mesai/core/holidays";
+import { bridgeDays, holidayBridges, type BridgeOption } from "@mesai/core/bridges";
+import { BridgesCard } from "@/components/mesai/bridges-card";
 import { goalProgress, hrs, money, monthSummary, num } from "@mesai/core/calc";
 import { TYPE_META } from "@mesai/core/types";
 import { Button } from "@/components/ui/button";
@@ -36,7 +38,11 @@ export default function CalendarPage() {
 }
 
 function CalendarView({ today }: { today: Date }) {
-  const [month, setMonth] = useState(today);
+  // ?m=2027-05: ana sayfadaki tatil fırsatından gelince o ay açılır
+  const [month, setMonth] = useState(() => {
+    const m = new URLSearchParams(window.location.search).get("m");
+    return m && /^\d{4}-\d{2}$/.test(m) ? parseISO(`${m}-01`) : today;
+  });
   // Ay değişiminin yönü: ızgara o yönden kayarak gelir (1 ileri, -1 geri)
   const [dir, setDir] = useState(0);
   const go = (n: number) => { setDir(n); setMonth(addMonths(month, n)); setPicked([]); setConfirming(false); };
@@ -72,6 +78,19 @@ function CalendarView({ today }: { today: Date }) {
   const dayTotals = new Map<string, number>();
   entries.filter((e) => e.type === "overtime" || e.type === "holiday").forEach((e) => dayTotals.set(e.work_date, (dayTotals.get(e.work_date) ?? 0) + Number(e.hours)));
   const maxH = Math.max(1, ...dayTotals.values());
+  // Tatil köprüleri (bugünden 1 yıl): önerilen izin günleri takvimde kesik çerçeveyle
+  const todayKey = format(today, "yyyy-MM-dd");
+  const bridges = useMemo(() => holidayBridges(todayKey, settings), [todayKey, settings]);
+  const bridgeSet = new Set(bridges.flatMap((b) => bridgeDays(b.best)));
+  // Seçilen günler başka aya düşebilir: toplu planı o ayların kayıtlarıyla kur
+  const pickKeys = [...new Set(picked.map((d) => d.slice(0, 7)))];
+  const pickMap = useEntriesMap(pickKeys);
+  const pickLoaded = pickKeys.every((k) => pickMap[k]);
+  const pickEntries = pickKeys.flatMap((k) => pickMap[k] ?? []);
+  const planBridge = (o: BridgeOption) => {
+    setDir(0); setMonth(parseISO(o.leave[0])); setBulkType("paid_leave"); setPicked(o.leave); setPicking(true); setConfirming(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <Page eyebrow="Takvim" title={<span className="capitalize">{format(month, "MMMM yyyy", { locale: tr })}</span>} actions={
@@ -98,8 +117,8 @@ function CalendarView({ today }: { today: Date }) {
               const st = status ? STATUS_CELL[status.type] : null;
               return (
                 <button key={key} type="button" onClick={() => (picking ? togglePick(key) : setSelected(key))} aria-pressed={picking ? picked.includes(key) : undefined}
-                  aria-label={picking ? `${format(d, "d MMMM", { locale: tr })} seç` : `${format(d, "d MMMM", { locale: tr })} kayıtlarını aç`} title={[holidayName(key), ...list.map((e) => TYPE_META[e.type].label)].filter(Boolean).join(", ")}
-                  className={`relative flex aspect-square flex-col items-center justify-center r-md text-sm leading-none transition active:scale-95 ${picking && picked.includes(key) ? "ring-[3px] ring-primary ring-offset-2 ring-offset-card" : holidayName(key) ? "ring-2 ring-amber-400" : isToday ? "ring-2 ring-[var(--teal)] ring-offset-2 ring-offset-card" : ""}`}
+                  aria-label={picking ? `${format(d, "d MMMM", { locale: tr })} seç` : `${format(d, "d MMMM", { locale: tr })} kayıtlarını aç`} title={[holidayName(key), bridgeSet.has(key) ? "Köprü izni önerisi" : null, ...list.map((e) => TYPE_META[e.type].label)].filter(Boolean).join(", ")}
+                  className={`relative flex aspect-square flex-col items-center justify-center r-md text-sm leading-none transition active:scale-95 ${picking && picked.includes(key) ? "ring-[3px] ring-primary ring-offset-2 ring-offset-card" : holidayName(key) ? "ring-2 ring-amber-400" : isToday ? "ring-2 ring-[var(--teal)] ring-offset-2 ring-offset-card" : bridgeSet.has(key) ? "outline-2 -outline-offset-2 outline-dashed outline-amber-400" : ""}`}
                   style={{ background: worked > 0 ? `color-mix(in oklch, var(--teal) ${Math.round(alpha * 100)}%, var(--fill))` : st ? st.bg : "var(--muted)", color: worked > 0 || st ? (strong ? "var(--ink)" : "oklch(0.99 0 0)") : "var(--foreground)" }}>
                   <span className={isToday ? "font-bold" : ""}>{format(d, "d")}</span>
                   {worked > 0 ? (
@@ -109,6 +128,8 @@ function CalendarView({ today }: { today: Date }) {
                     </span>
                   ) : st ? (
                     <span className={`mt-1 text-[10px] font-medium ${st.text}`}>{st.short}</span>
+                  ) : bridgeSet.has(key) ? (
+                    <span className="mt-1 text-[10px] font-medium text-amber-600 dark:text-amber-300">Köprü</span>
                   ) : null}
                   {worked > 0 && status && <span className={`absolute right-1 top-1 size-1.5 rounded-full ${TYPE_META[status.type].color}`} />}
                 </button>
@@ -130,11 +151,17 @@ function CalendarView({ today }: { today: Date }) {
           {days.filter((d) => holidayName(format(d, "yyyy-MM-dd"))).map((d) => `${format(d, "d")} ${holidayName(format(d, "yyyy-MM-dd"))}`).join(" · ")}
         </p>
       )}
+      {days.some((d) => bridgeSet.has(format(d, "yyyy-MM-dd"))) && (
+        <p className="text-xs text-muted-foreground">
+          <span className="mr-1 inline-block size-2 rounded-[2px] outline-1 outline-dashed outline-amber-400" />
+          Köprü: bu günlerde izin alırsan tatil uzar (aşağıda “Tatil fırsatları”)
+        </p>
+      )}
       {picking && (
         <div className="sticky bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-20 md:bottom-4">
           <div className="glass space-y-3 p-4 shadow-lg">
             {confirming ? (() => {
-              const plan = bulkPlan(picked, bulkType, entries, settings);
+              const plan = bulkPlan(picked, bulkType, pickEntries, settings);
               const skipped = plan.skipped.map((x) => `${format(parseISO(x.date), "d MMM", { locale: tr })} (${SKIP_LABEL[x.reason]})`).join(", ");
               return (
                 <>
@@ -144,7 +171,7 @@ function CalendarView({ today }: { today: Date }) {
                   </p>
                   <div className="grid grid-cols-2 gap-2">
                     <Button variant="secondary" disabled={busy} onClick={() => setConfirming(false)}>Hayır</Button>
-                    <Button disabled={busy || !plan.add.length} onClick={async () => {
+                    <Button disabled={busy || !pickLoaded || !plan.add.length} onClick={async () => {
                       setBusy(true);
                       try {
                         await mutate.addEntries(plan.add.map((work_date) => ({ user_id: userId, work_date, type: bulkType, hours: 0, note: null, start_time: null, end_time: null })));
@@ -173,6 +200,7 @@ function CalendarView({ today }: { today: Date }) {
           </div>
         </div>
       )}
+      <BridgesCard bridges={bridges} onShow={(d) => { const m = parseISO(d); setDir(monthKey(m) > monthKey(month) ? 1 : -1); setMonth(m); stopPicking(); window.scrollTo({ top: 0, behavior: "smooth" }); }} onPlan={planBridge} />
       <DaySheet date={selected} entries={entries} userId={userId} onClose={() => setSelected(null)} />
       <div className="grid grid-cols-2 gap-3">
         <Card className="r-lg"><CardContent className="text-center"><p className="text-xs text-muted-foreground">Toplam mesai</p><p className="text-xl font-bold tabular-nums">{hrs(sum.hours)}</p></CardContent></Card>

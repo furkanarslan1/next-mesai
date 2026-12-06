@@ -2,7 +2,7 @@ import { BlurView } from "expo-blur";
 import { forwardRef, useEffect, useState } from "react";
 import {
   ActivityIndicator, Animated, Pressable, ScrollView, Text, TextInput,
-  type PressableProps, type StyleProp, type TextInputInstance, type TextInputProps, type TextProps, type ViewProps, type ViewStyle, View,
+  type PressableProps, type ScrollViewInstance, type StyleProp, type TextInputInstance, type TextInputProps, type TextProps, type ViewProps, type ViewStyle, View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ChevronLeft } from "@/components/icons";
@@ -119,7 +119,7 @@ export function Stat({ label, value, size = 18 }: { label: string; value: string
  * iOS büyük başlıklı sayfa iskeleti (web: components/mesai/page.tsx): üstte küçük satır (eyebrow) ve sağında
  * öğe, büyük başlık ve sağında düğmeler; kaydırınca küçük başlık şeridi; alttan panel açılınca sayfa geri çekilir.
  */
-export function Screen({ title, compactTitle, eyebrow, accessory, actions, back, children, tabs = true, refreshControl, overlay }: {
+export function Screen({ title, compactTitle, eyebrow, accessory, actions, back, children, tabs = true, refreshControl, overlay, scrollRef }: {
   title: React.ReactNode; compactTitle?: string; eyebrow?: React.ReactNode; accessory?: React.ReactNode; actions?: React.ReactNode;
   /** Sol üstte "‹ Raporlar" gibi geri bağlantısı (web: back) */
   back?: { label: string; onPress: () => void };
@@ -127,6 +127,8 @@ export function Screen({ title, compactTitle, eyebrow, accessory, actions, back,
   refreshControl?: React.ComponentProps<typeof ScrollView>["refreshControl"];
   /** Kaydırılan içeriğin üstünde sabit duran öğe (ör. alttaki "Değişiklikleri kaydet" çubuğu) */
   overlay?: React.ReactNode;
+  /** Sayfayı kodla kaydırmak için (ör. takvimde öneriye dokununca başa dön) */
+  scrollRef?: React.Ref<ScrollViewInstance>;
 }) {
   const insets = useSafeAreaInsets();
   const [compact, setCompact] = useState(false);
@@ -136,6 +138,7 @@ export function Screen({ title, compactTitle, eyebrow, accessory, actions, back,
     <PageStack>
       <Reanimated.View style={[{ flex: 1 }, tabs && !back ? rise : null]}>
       <ScrollView
+        ref={scrollRef}
         style={{ flex: 1 }}
         scrollEventThrottle={16}
         onScroll={(e) => setCompact(e.nativeEvent.contentOffset.y > COMPACT_AT)}

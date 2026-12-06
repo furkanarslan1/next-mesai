@@ -1,5 +1,8 @@
 import { goalProgress, hrs, money, monthSummary, num } from "@mesai/core/calc";
 import { holidayName } from "@mesai/core/holidays";
+import { bridgeDays, holidayBridges, type BridgeOption } from "@mesai/core/bridges";
+import { BridgesCard, useAmber } from "@/components/bridges-card";
+import { useLocalSearchParams } from "expo-router";
 import { DEFAULT_SETTINGS } from "@mesai/core/settings";
 import { TYPE_HEX, TYPE_META, type EntryType } from "@mesai/core/types";
 import { addMonths } from "date-fns/addMonths";
@@ -10,8 +13,8 @@ import { getDay } from "date-fns/getDay";
 import { startOfMonth } from "date-fns/startOfMonth";
 import { tr } from "date-fns/locale/tr";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
-import { useState } from "react";
-import { PanResponder, Pressable, View } from "react-native";
+import { useMemo, useRef, useState } from "react";
+import { PanResponder, Pressable, View, type ScrollViewInstance } from "react-native";
 import Reanimated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { DaySheet } from "@/components/day-sheet";
 import { useReduceMotion } from "@/lib/motion";
@@ -20,7 +23,7 @@ import { Button, Card, IconButton, LargeTitle, Screen, Txt } from "@/components/
 import { mixOklch } from "@/lib/color";
 import { haptic } from "@/lib/haptics";
 import { useToday } from "@/lib/now";
-import { monthKey, mutate, useMonthEntries, useProfile, useSettings } from "@/lib/store";
+import { monthKey, mutate, useEntriesMap, useMonthEntries, useProfile, useSettings } from "@/lib/store";
 import { bulkPlan, SKIP_LABEL, type BulkType } from "@mesai/core/day";
 import { errorText } from "@mesai/core/errors";
 import { parseISO } from "date-fns/parseISO";
@@ -51,6 +54,15 @@ export default function CalendarScreen() {
   const today = useToday();
   const todayStr = format(today, "yyyy-MM-dd");
   const [month, setMonth] = useState(today);
+  // Ana sayfadaki tatil fırsatından gelince (?m=2027-05) o ay açılır; aynı parametre ikinci kez uygulanmaz
+  const { m } = useLocalSearchParams<{ m?: string }>();
+  const [seenM, setSeenM] = useState<string | undefined>(undefined);
+  if (m !== seenM) {
+    setSeenM(m);
+    if (m && /^\d{4}-\d{2}$/.test(m)) setMonth(parseISO(`${m}-01`));
+  }
+  const scroll = useRef<ScrollViewInstance>(null);
+  const amber = useAmber();
   // Ay değişince ızgara geldiği yönden 24 px kayarak belirir (web: .month-slide, 260 ms)
   const reduce = useReduceMotion();
   const slide = useSharedValue(1);
@@ -97,6 +109,25 @@ export default function CalendarScreen() {
   const dayTotals = new Map<string, number>();
   entries.filter((e) => isWork(e.type)).forEach((e) => dayTotals.set(e.work_date, (dayTotals.get(e.work_date) ?? 0) + Number(e.hours)));
   const maxH = Math.max(1, ...dayTotals.values());
+  // Tatil köprüleri (web ile aynı): önerilen izin günleri kesik çerçeveli
+  const bridges = useMemo(() => holidayBridges(todayStr, settings), [todayStr, settings]);
+  const bridgeSet = new Set(bridges.flatMap((b) => bridgeDays(b.best)));
+  // Seçilen günler başka aya düşebilir: toplu planı o ayların kayıtlarıyla kur
+  const pickKeys = [...new Set(picked.map((d) => d.slice(0, 7)))];
+  const pickMap = useEntriesMap(pickKeys);
+  const pickLoaded = pickKeys.every((k) => pickMap[k]);
+  const pickEntries = pickKeys.flatMap((k) => pickMap[k] ?? []);
+  const showMonth = (d: string) => {
+    const next = parseISO(d);
+    stopPicking();
+    setMonth(next);
+    scroll.current?.scrollTo({ y: 0, animated: true });
+  };
+  const planBridge = (o: BridgeOption) => {
+    haptic();
+    setMonth(parseISO(o.leave[0])); setBulkType("paid_leave"); setPicked(o.leave); setPicking(true); setConfirming(true);
+    scroll.current?.scrollTo({ y: 0, animated: true });
+  };
 
   const cells: (Date | null)[] = [...Array.from({ length: offset }, () => null), ...days];
   while (cells.length % 7) cells.push(null);
@@ -105,7 +136,7 @@ export default function CalendarScreen() {
   const title = format(month, "MMMM yyyy", { locale: tr });
   const capTitle = title.charAt(0).toLocaleUpperCase("tr") + title.slice(1);
 
-  const plan = confirming ? bulkPlan(picked, bulkType, entries, settings) : null;
+  const plan = confirming ? bulkPlan(picked, bulkType, pickEntries, settings) : null;
   async function saveBulk() {
     if (!plan?.add.length) return;
     setBusy(true);
@@ -128,7 +159,7 @@ export default function CalendarScreen() {
             </Txt>
             <View style={{ flexDirection: "row", gap: 8 }}>
               <Button title="Hayır" size="md" variant="secondary" disabled={busy} onPress={() => setConfirming(false)} style={{ flex: 1 }} />
-              <Button title="Evet, işaretle" size="md" disabled={busy || !plan.add.length} onPress={() => { void saveBulk(); }} style={{ flex: 1 }} />
+              <Button title="Evet, işaretle" size="md" disabled={busy || !pickLoaded || !plan.add.length} onPress={() => { void saveBulk(); }} style={{ flex: 1 }} />
             </View>
           </>
         ) : (
@@ -149,7 +180,7 @@ export default function CalendarScreen() {
   ) : null;
 
   return (
-    <Screen eyebrow="Takvim" title={<LargeTitle>{capTitle}</LargeTitle>} compactTitle={capTitle} overlay={overlay}
+    <Screen scrollRef={scroll} eyebrow="Takvim" title={<LargeTitle>{capTitle}</LargeTitle>} compactTitle={capTitle} overlay={overlay}
       actions={(
         <>
           <Button title={picking ? "Bitti" : "Seç"} size="default" variant={picking ? "primary" : "secondary"} onPress={() => { haptic(); if (picking) stopPicking(); else setPicking(true); }} />
@@ -174,6 +205,7 @@ export default function CalendarScreen() {
                 const strong = a > 0.6;
                 const isToday = key === todayStr;
                 const hol = !!holidayName(key);
+                const bridge = !hol && !isToday && bridgeSet.has(key);
                 const st = status ? STATUS_CELL[status.type] : null;
                 const bg = worked > 0 ? mixOklch(c.teal, c.fill, Math.round(a * 100) / 100) : st ? (dark ? st.dark : st.light) : c.muted;
                 const fg = worked > 0 || st ? (strong ? c.ink : "#fcfcfc") : c.foreground;
@@ -186,7 +218,9 @@ export default function CalendarScreen() {
                       flex: 1, aspectRatio: 1, borderRadius: radius.md, alignItems: "center", justifyContent: "center", backgroundColor: bg,
                       ...(picking && picked.includes(key)
                         ? { outlineStyle: "solid" as const, outlineWidth: 3, outlineColor: c.primary, outlineOffset: 2 }
-                        : { outlineStyle: "solid" as const, outlineWidth: hol || isToday ? 2 : 0, outlineColor: hol ? "#fbbf24" : c.teal, outlineOffset: !hol && isToday ? 2 : 0 }),
+                        : bridge
+                          ? { outlineStyle: "dashed" as const, outlineWidth: 2, outlineColor: "#fbbf24", outlineOffset: -2 }
+                          : { outlineStyle: "solid" as const, outlineWidth: hol || isToday ? 2 : 0, outlineColor: hol ? "#fbbf24" : c.teal, outlineOffset: !hol && isToday ? 2 : 0 }),
                       transform: [{ scale: pressed ? 0.95 : 1 }],
                     })}>
                     <Txt style={{ fontSize: 14, lineHeight: 14, fontWeight: isToday ? "700" : "400", color: fg }}>{format(d, "d")}</Txt>
@@ -198,6 +232,8 @@ export default function CalendarScreen() {
                       </View>
                     ) : st ? (
                       <Txt style={{ marginTop: 4, fontSize: 10, lineHeight: 10, fontWeight: "500", color: st.text }}>{st.short}</Txt>
+                    ) : bridgeSet.has(key) ? (
+                      <Txt style={{ marginTop: 4, fontSize: 10, lineHeight: 10, fontWeight: "500", color: amber }}>Köprü</Txt>
                     ) : null}
                     {worked > 0 && status ? <View style={{ position: "absolute", right: 4, top: 4, width: 6, height: 6, borderRadius: 3, backgroundColor: DOT[status.type] }} /> : null}
                   </Pressable>
@@ -229,6 +265,15 @@ export default function CalendarScreen() {
           {holidays.map((d) => `${format(d, "d")} ${holidayName(format(d, "yyyy-MM-dd"))}`).join(" · ")}
         </Txt>
       ) : null}
+
+      {days.some((d) => bridgeSet.has(format(d, "yyyy-MM-dd"))) ? (
+        <Txt muted style={{ fontSize: 12, lineHeight: 16 }}>
+          <View style={{ width: 8, height: 8, borderRadius: 2, borderWidth: 1, borderStyle: "dashed", borderColor: "#fbbf24", marginRight: 4 }} />
+          Köprü: bu günlerde izin alırsan tatil uzar (aşağıda “Tatil fırsatları”)
+        </Txt>
+      ) : null}
+
+      <BridgesCard bridges={bridges} onShow={showMonth} onPlan={planBridge} />
 
       <DaySheet date={selected} entries={entries} userId={userId} onClose={() => setSelected(null)} />
 

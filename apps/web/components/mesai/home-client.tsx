@@ -30,6 +30,8 @@ import { fmtHours } from "@/components/mesai/hours-chips";
 import { Page } from "@/components/mesai/page";
 import { TodayCard } from "@/components/mesai/today-card";
 import { WeekCard } from "@/components/mesai/week-card";
+import { NextBridge } from "@/components/mesai/bridges-card";
+import { nextBridge } from "@mesai/core/bridges";
 import { Onboarding } from "@/components/mesai/onboarding";
 import { PayNudge } from "@/components/mesai/pay-nudge";
 import { AnimatedNumber } from "@/components/mesai/animated-number";
@@ -197,6 +199,8 @@ function HomeView({ today }: { today: Date }) {
           <Button size="sm" variant="secondary" {...realTap(() => askStatus("holiday"))}>Tatil olarak işaretle</Button>
         </div>
       )}
+
+      {settings && <NextBridge bridge={nextBridge(todayStr, settings)} />}
 
       {settings && realEntries && userId ? (
         <GoalHero userId={userId} settings={settings} entries={entries} month={key} monthLabel={format(parseISO(date), "LLLL yyyy", { locale: tr })} today={date.slice(0, 7) === todayStr.slice(0, 7) ? today : undefined} />
