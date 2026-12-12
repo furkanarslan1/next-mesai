@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { baseRate, entryPay, goalProgress, hoursBetween, hrs, levelFor, monthSummary, overtimeAfter, paidHoursByPercent, salaryDeduction } from "../src/calc";
 import { SETTINGS as S, entry as E } from "./helpers";
+// Bu dosya mesai mekaniğini (dahil saat, rapor düşümü, oranlar) brüt tutarlarla ölçer: vergi "brüt = net" sayılır.
+// Gerçek brüt → net çevrimi tests/net-overtime.test.ts'te.
+vi.mock("../src/tax", () => ({ grossToNet: (g: number) => ({ net: g }), netToGross: (n: number) => n }));
 
 describe("maaş kesintisi (maaş / 30)", () => {
   it("ücretsiz izin ve devamsızlık günü başına keser", () => {

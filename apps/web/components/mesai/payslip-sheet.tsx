@@ -127,7 +127,7 @@ export function PayslipSheet({ userId, months, item, defaultMonth, existingMonth
                 </button>
               </FormSection>
 
-              <FormSection tone="muted" title="Ek mesai tutarı">
+              <FormSection tone="muted" title="Ek mesai tutarı (brüt)">
                 <NumberRow label="Net toplam" suffix="₺" placeholder="Örn. 9.494,73" hint="Ek mesai bölümünün net toplamı" value={amount} onChange={setAmount} />
               </FormSection>
 

@@ -70,7 +70,7 @@ export function PayStep({ pay, setPay, dailyHours }: StepProps & { dailyHours: n
         <SwitchRow label="Raporlu günler mesaiden düşer" hint={`Her raporlu gün için ${hrs(dailyHours)} mesaiden düşülür`} value={pay.sick_deducts_overtime} onChange={(v) => set("sick_deducts_overtime", v)} />
       </FormSection>
       <FormSection tone="muted" title="Mesai ücreti">
-        <NumberRow label="Saatlik ücret (%100)" suffix="₺" hint="Bordrodaki “Ek. Mes. %100” ücreti" value={pay.hourly_rate} onChange={(v) => set("hourly_rate", v)} />
+        <NumberRow label="Brüt saatlik ücret (%100)" suffix="₺" hint="Bordrodaki “Ek. Mes. %100” ücreti; mesai kazancın nete çevrilir" value={pay.hourly_rate} onChange={(v) => set("hourly_rate", v)} />
         <HourlySuggestion salary={pay.monthly_salary} hourly={pay.hourly_rate} onUse={(v) => set("hourly_rate", v)} />
         <PercentRow label="Hafta içi mesai" value={pay.weekday_percent} onChange={(v) => set("weekday_percent", v)} />
         <PercentRow label="Pazar mesaisi" value={pay.sunday_percent} onChange={(v) => set("sunday_percent", v)} />

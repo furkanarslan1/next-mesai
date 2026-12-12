@@ -129,7 +129,7 @@ function PayForm({ settings }: { settings: Settings }) {
 
       <FormSection title="Mesai ücreti"
         footer={`Hafta içi ${rateText(f.weekday_percent)} · Pazar ${rateText(f.sunday_percent)} · Resmi tatil ${rateText(f.holiday_percent)}. Maaşa dahil saatlerin üstü bu ücretlerle eklenir.`}>
-        <NumberRow label="Saatlik ücret (%100)" suffix="₺" hint="Bordrodaki “Ek. Mes. %100” ücreti"
+        <NumberRow label="Brüt saatlik ücret (%100)" suffix="₺" hint="Bordrodaki “Ek. Mes. %100” ücreti; mesai kazancın nete çevrilir"
           value={f.base_hourly_rate} onChange={(v) => set("base_hourly_rate", v)} />
         <HourlySuggestion salary={f.monthly_salary} hourly={f.base_hourly_rate} onUse={(v) => set("base_hourly_rate", v)} />
         <PercentRow label="Hafta içi mesai" value={f.weekday_percent} onChange={(v) => set("weekday_percent", v)} />
