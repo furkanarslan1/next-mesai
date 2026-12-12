@@ -8,7 +8,7 @@ import { tr } from "date-fns/locale";
 import { CalendarDays, ChevronLeft, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { mutate } from "@/lib/store";
-import { CATEGORY_META, EXPENSE_CATEGORIES, INCOME_CATEGORIES, categoryKey, type CategoryKey } from "@mesai/core/finance";
+import { CATEGORY_META, EXPENSE_CATEGORIES, INCOME_CATEGORIES, categoryKey, financeProblem, type CategoryKey } from "@mesai/core/finance";
 import type { FinanceItem } from "@mesai/core/types";
 import { CalendarGrid } from "@/components/mesai/calendar-grid";
 import { CategoryIcon } from "@/components/mesai/category-icon";
@@ -37,9 +37,10 @@ export function FinanceSheet({ item, viewKey, userId, today, defaultDate, defaul
   const [busy, setBusy] = useState(false);
 
   const value = parseNum(amount);
-  const valid = value > 0 && cat !== null;
   const cats = kind === "expense" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
   const categoryName = cat === null ? "" : cat === "diger" ? custom.trim() || "Diğer" : CATEGORY_META[cat].label;
+  const problem = value > 0 ? financeProblem(value, categoryName) : null;
+  const valid = value > 0 && cat !== null && !problem;
 
   async function run(fn: () => Promise<void>, ok: string) {
     setBusy(true);
@@ -124,6 +125,7 @@ export function FinanceSheet({ item, viewKey, userId, today, defaultDate, defaul
               ))}
             </div>
             {cat === "diger" && <Input placeholder="Kategori adı (isteğe bağlı)" value={custom} onChange={(e) => setCustom(e.target.value)} maxLength={30} />}
+            {problem && <p role="alert" className="text-center text-[13px] text-destructive">{problem}</p>}
 
             <button type="button" onClick={() => { setCalMonth(parseISO(date)); setView("date"); }}
               className="r-lg flex h-14 items-center justify-between bg-muted px-4 text-left text-sm font-medium">

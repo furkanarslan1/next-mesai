@@ -24,6 +24,8 @@ export function errorText(e: unknown, fallback = "İşlem başarısız, tekrar d
   if (/jwt|invalid refresh token|not authenticated|session.*(expired|missing)/.test(m)) return "Oturumun süresi doldu. Çıkış yapıp tekrar giriş yap.";
   if (code === "42501" || /row-level security|permission denied/.test(m)) return "Bu işlem için yetkin yok.";
   if (code === "23505" || /duplicate key|already exists/.test(m)) return "Bu kayıt zaten var.";
+  if (/month_limit/.test(m)) return "Bu ay için kalem sınırına (200) ulaşıldı. Benzer kalemleri birleştirip tekrar dene.";
+  if (/finance_amount_max/.test(m)) return "Tek kalem en fazla 1.000.000 ₺ olabilir.";
   if (/row_limit/.test(m)) return "Kayıt sınırına ulaşıldı. Eski kayıtları silip tekrar dene.";
   if (code === "23514" || /violates check constraint/.test(m)) return "Girilen değer geçersiz (çok uzun ya da sınır dışı).";
   if (code === "23503" || /foreign key/.test(m)) return "İlişkili kayıt bulunamadı.";

@@ -34,6 +34,20 @@ const ALIASES: Record<string, CategoryKey> = {
 };
 export const categoryKey = (name: string): CategoryKey => ALIASES[norm(name)] ?? "diger";
 
+/** Tek bir gelir/gider kaleminin üst sınırı (veritabanında da CHECK ile uygulanır: 0025). */
+export const MAX_FINANCE_AMOUNT = 1_000_000;
+/** Bir ayda en fazla kaç kalem (veritabanında tetikleyiciyle uygulanır: 0025). */
+export const MAX_FINANCE_PER_MONTH = 200;
+/** Kategori adında harf, rakam, boşluk ve birkaç noktalama (emoji ve görünmez karakterler yok). */
+const CATEGORY_OK = /^[\p{L}\p{N} .,/&()'+-]*$/u;
+
+/** Kalemin kaydedilmeye engel sorunu; null = sorun yok. Formda tutarın altında gösterilir. */
+export function financeProblem(amount: number, category: string): string | null {
+  if (amount > MAX_FINANCE_AMOUNT) return `Tek kalem en fazla ${new Intl.NumberFormat("tr-TR").format(MAX_FINANCE_AMOUNT)} ₺ olabilir.`;
+  if (!CATEGORY_OK.test(category)) return "Kategori adında yalnızca harf, rakam ve boşluk kullan.";
+  return null;
+}
+
 /** Bir ayın gelir-gider özeti. Maaş (kesinti düşülmüş) ve mesai kazancı otomatik gelirdir. */
 export function financeSummary(items: FinanceItem[], entries: Entry[], s: Settings) {
   const ded = salaryDeduction(entries, s);

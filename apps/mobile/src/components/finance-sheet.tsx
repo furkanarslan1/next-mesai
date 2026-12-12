@@ -1,5 +1,5 @@
 import { errorText } from "@mesai/core/errors";
-import { CATEGORY_META, EXPENSE_CATEGORIES, INCOME_CATEGORIES, categoryKey, type CategoryKey } from "@mesai/core/finance";
+import { CATEGORY_META, EXPENSE_CATEGORIES, INCOME_CATEGORIES, categoryKey, financeProblem, type CategoryKey } from "@mesai/core/finance";
 import { parseNum } from "@mesai/core/num";
 import type { FinanceItem, Settings } from "@mesai/core/types";
 import { format } from "date-fns/format";
@@ -80,9 +80,10 @@ export function FinanceSheet({ item, viewKey, userId, today, defaultDate, defaul
   const [busy, setBusy] = useState(false);
 
   const value = parseNum(amount);
-  const valid = value > 0 && cat !== null;
   const cats = kind === "expense" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
   const categoryName = cat === null ? "" : cat === "diger" ? custom.trim() || "Diğer" : CATEGORY_META[cat].label;
+  const problem = value > 0 ? financeProblem(value, categoryName) : null;
+  const valid = value > 0 && cat !== null && !problem;
 
   async function run(fn: () => Promise<void>, ok: string) {
     setBusy(true);
@@ -155,6 +156,7 @@ export function FinanceSheet({ item, viewKey, userId, today, defaultDate, defaul
             <TextInput maxFontSizeMultiplier={1.35} placeholder="Kategori adı (isteğe bağlı)" value={custom} onChangeText={setCustom} maxLength={30} placeholderTextColor={c.mutedForeground}
               style={{ height: 44, borderRadius: radius.md, backgroundColor: c.muted, paddingHorizontal: 16, fontSize: 16, color: c.foreground }} />
           ) : null}
+          {problem ? <Txt accessibilityRole="alert" style={{ fontSize: 13, lineHeight: 18, textAlign: "center", color: c.destructive }}>{problem}</Txt> : null}
 
           <Pressable onPress={() => { setCalMonth(parseISO(date)); setView("date"); }}
             style={{ height: 56, borderRadius: radius.lg, backgroundColor: c.muted, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
