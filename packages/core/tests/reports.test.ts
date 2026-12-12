@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { annualLeave, change, keyOf, lastMonths, leaveByTenure, monthStats, payslipCheck, projection, remainingLabel } from "../src/reports";
 import { SETTINGS as S, day, entry as E } from "./helpers";
+// Bu dosya mesai mekaniğini (dahil saat, rapor düşümü, oranlar) brüt tutarlarla ölçer: vergi "brüt = net" sayılır.
+// Gerçek brüt → net çevrimi tests/net-overtime.test.ts'te.
+vi.mock("../src/tax", () => ({ grossToNet: (g: number) => ({ net: g }), netToGross: (n: number) => n }));
 
 describe("ay sonu tahmini", () => {
   // Kasım 2026: 1'i pazar; cumartesi tatil → 21 iş günü (2-6, 9-13, 16-20, 23-27, 30)

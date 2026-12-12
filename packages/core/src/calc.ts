@@ -1,5 +1,6 @@
 import { getDay } from "date-fns/getDay";
 import { parseISO } from "date-fns/parseISO";
+import { grossToNet, netToGross } from "./tax";
 import type { Entry, Settings } from "./types";
 
 /**
@@ -14,8 +15,45 @@ export function baseRate(s: Settings): number {
 /** Yasal aylık çalışma saati: haftalık 45 saat → ayda 225 saat (İş Kanunu; saatlik ücret = aylık ücret ÷ 225). */
 export const MONTHLY_LEGAL_HOURS = 225;
 
-/** Maaştan yaklaşık saatlik ücret (%100): saatlik ücretini bilmeyen kullanıcıya öneri. 0 = maaş yok. */
-export const hourlyFromSalary = (salary: number) => (salary > 0 ? Math.round((salary / MONTHLY_LEGAL_HOURS) * 100) / 100 : 0);
+/**
+ * Net maaştan yaklaşık BRÜT saatlik ücret (%100): saatlik ücretini bilmeyen kullanıcıya öneri. Yasal hesap brüt
+ * maaş ÷ 225'tir; net maaş o ayın brütüne çevrilir. 0 = maaş yok.
+ */
+export function hourlyFromSalary(salary: number, today = new Date()) {
+  if (!(salary > 0)) return 0;
+  return Math.round((grossSalary(salary, today.getFullYear(), today.getMonth() + 1) / MONTHLY_LEGAL_HOURS) * 100) / 100;
+}
+
+const grossCache = new Map<string, number>();
+/** Net maaşın o aydaki brüt karşılığı (ikili arama pahalı olduğu için önbellekli). */
+export function grossSalary(net: number, year: number, month: number) {
+  if (!(net > 0)) return 0;
+  const k = `${net}|${year}|${month}`;
+  let g = grossCache.get(k);
+  if (g === undefined) {
+    g = netToGross(net, year, month);
+    if (grossCache.size > 500) grossCache.clear();
+    grossCache.set(k, g);
+  }
+  return g;
+}
+
+/**
+ * Brüt mesai ücretinin neti. Saatlik ücretler bordrodaki gibi BRÜT girilir, maaş ise net. Mesai maaşın brütünün
+ * üstüne eklenir; iki netin farkı mesainin netidir (SGK + işsizlik, o ayın gelir vergisi dilimi, damga vergisi).
+ * Asgari ücret istisnası maaşta kullanıldığı için mesaiye ayrıca yansımaz.
+ */
+export function overtimeNet(gross: number, s: Settings, year: number, month: number) {
+  if (!(gross > 0)) return 0;
+  const base = grossSalary(s.monthly_salary, year, month);
+  return Math.max(0, grossToNet(base + gross, year, month).net - grossToNet(base, year, month).net);
+}
+
+/** Kayıtların ayı (vergi hesabı için); kayıt yoksa bu ay. */
+function yearMonthOf(entries: Entry[]): [number, number] {
+  const d = entries[0]?.work_date ? parseISO(entries[0].work_date) : new Date();
+  return [d.getFullYear(), d.getMonth() + 1];
+}
 
 /**
  * Ana sayfa uyarısı: mesai kazancı hesaplanamıyor mu? null = sorun yok, "hourly" = maaş var ama saatlik ücret yok
@@ -42,7 +80,7 @@ export function rateFor(e: { type: string; work_date: string }, s: Settings): nu
 /** Hafta içi mesai saatlik ücreti (ortalama ücret için varsayılan). */
 export const weekdayRate = (s: Settings) => (baseRate(s) * (s.weekday_percent ?? 150)) / 100;
 
-/** Bir kaydın kazancı: saatlik ücret x mesai oranı (hafta içi / pazar / tatil). */
+/** Bir kaydın BRÜT kazancı: saatlik ücret x mesai oranı (hafta içi / pazar / tatil). Net için monthSummary. */
 export function entryPay(e: Entry, s: Settings): number {
   if (e.type !== "overtime" && e.type !== "holiday") return 0;
   return e.hours * rateFor(e, s);
@@ -148,18 +186,21 @@ export function paidHoursByPercent(entries: Entry[], s: Settings): Record<string
 /**
  * Ayın mesai özeti. `hours` rapor düşümünden sonraki net mesaidir; `grossHours` girilen toplam,
  * `sickHours` raporlu günler için düşülen saat ("Raporlu gün mesaiden düşer" kapalıysa 0).
+ * `earned` mesainin NET kazancıdır (maaşa eklenen, eline geçen); `grossEarned` bordrodaki brüt ek mesai tutarı.
  */
 export function monthSummary(entries: Entry[], s: Settings) {
   const { worked, gross, sickDays, sickHours } = netWorked(entries, s);
   const hours = worked.reduce((a, e) => a + Number(e.hours), 0);
   const { extra, quotaLeft } = paidSplit(worked, s);
-  const earned = worked.reduce((a, e) => a + entryPay({ ...e, hours: extra.get(e.id) ?? 0 }, s), 0);
+  const grossEarned = worked.reduce((a, e) => a + entryPay({ ...e, hours: extra.get(e.id) ?? 0 }, s), 0);
+  const [y, mo] = yearMonthOf(entries);
+  const earned = overtimeNet(grossEarned, s, y, mo);
   const paidHours = [...extra.values()].reduce((a, h) => a + h, 0);
   const includedHours = hours - paidHours;
-  // Ücretli saat başına ortalama ücret (pazar/tatil çarpanları dahil)
-  const paidRate = paidHours > 0 ? earned / paidHours : weekdayRate(s);
+  // Ücretli saat başına ortalama NET ücret (pazar/tatil çarpanları dahil); mesai yoksa bir saatlik hafta içi mesainin neti
+  const paidRate = paidHours > 0 ? earned / paidHours : overtimeNet(weekdayRate(s), s, y, mo);
   // Hedefe göre ilerleme (maaş dahil) goalProgress'tedir; burada yalnızca mesai özeti döner
-  return { hours, grossHours: gross, sickDays, sickHours, earned, paidHours, includedHours, quotaLeft, paidRate };
+  return { hours, grossHours: gross, sickDays, sickHours, earned, grossEarned, paidHours, includedHours, quotaLeft, paidRate };
 }
 
 export const LEVELS = [

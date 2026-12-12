@@ -123,14 +123,15 @@ export interface CheckRow { key: string; label: string; bordro: string; app: str
 /**
  * Bordro kontrolü: bordrodaki kalemler uygulamanın hesabıyla satır satır karşılaştırılır. Bordroda yalnızca
  * maaşa dahil saati aşan (ücretli) mesai yazar; küçük farklar (çeyrek saat, gün kesri, birkaç TL) yok sayılır.
- * Bordroya girilmeyen isteğe bağlı kalemler karşılaştırılmaz. Tutarlar net esaslıdır (saatlik ücret net girilmişse).
+ * Bordroya girilmeyen isteğe bağlı kalemler karşılaştırılmaz. Ek mesai tutarı bordrodaki gibi BRÜT karşılaştırılır;
+ * "Net ödenen" net maaş + mesainin netiyle karşılaştırılır.
  */
 export function payslipCheck(p: Payslip, entries: Entry[], s: Settings) {
   const m = monthSummary(entries, s);
   const cur = s.currency;
   const days = (types: string[]) => new Set(entries.filter((e) => types.includes(e.type)).map((e) => e.work_date)).size;
   const hoursDiff = Math.round((p.paid_hours - m.paidHours) * 100) / 100;
-  const amountDiff = Math.round(p.paid_amount - m.earned);
+  const amountDiff = Math.round(p.paid_amount - m.grossEarned);
   const rows: CheckRow[] = [];
   const hoursRow = (key: string, label: string, bordro: number, app: number, note?: string) =>
     rows.push({ key, label, bordro: hrs(bordro), app: hrs(app), ok: Math.abs(bordro - app) <= 0.25, note });
@@ -138,8 +139,8 @@ export function payslipCheck(p: Payslip, entries: Entry[], s: Settings) {
     rows.push({ key, label, bordro: `${+bordro.toFixed(2)} gün`, app: `${app} gün`, ok: Math.abs(bordro - app) < 0.5, note });
 
   hoursRow("hours", "Ek mesai saati", p.paid_hours, m.paidHours);
-  if (p.paid_amount > 0 || m.earned > 0) {
-    rows.push({ key: "amount", label: "Ek mesai tutarı", bordro: money(p.paid_amount, cur), app: money(m.earned, cur), ok: Math.abs(p.paid_amount - m.earned) <= Math.max(10, m.earned * 0.03) });
+  if (p.paid_amount > 0 || m.grossEarned > 0) {
+    rows.push({ key: "amount", label: "Ek mesai tutarı (brüt)", bordro: money(p.paid_amount, cur), app: money(m.grossEarned, cur), ok: Math.abs(p.paid_amount - m.grossEarned) <= Math.max(10, m.grossEarned * 0.03) });
   }
   if (p.overtime_by_pct) {
     const app = paidHoursByPercent(entries, s);
@@ -160,5 +161,5 @@ export function payslipCheck(p: Payslip, entries: Entry[], s: Settings) {
   const issues = rows.filter((r) => !r.ok).length;
   const status: "ok" | "missing" | "extra" | "other" =
     issues === 0 ? "ok" : hoursDiff < -0.25 ? "missing" : hoursDiff > 0.25 ? "extra" : "other";
-  return { appHours: m.paidHours, appAmount: m.earned, hoursDiff, amountDiff, status, rows, issues };
+  return { appHours: m.paidHours, appAmount: m.grossEarned, hoursDiff, amountDiff, status, rows, issues };
 }
