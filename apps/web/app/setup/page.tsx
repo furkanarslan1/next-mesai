@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  completeSetup, dailyHoursOf, DEFAULT_SCHEDULE, DEFAULT_SHORTCUT_HOURS, DEFAULT_SIGNUP_PAY, MAX_NAME, needsSetup, SIGNUP_STEPS, signupData,
+  completeSetup, dailyHoursOf, DEFAULT_SCHEDULE, DEFAULT_SHORTCUT_HOURS, DEFAULT_SIGNUP_PAY, MAX_NAME, needsSetup, SIGNUP_STEPS, setupProblem, signupData,
   type SignupPay, type WorkSchedule,
 } from "@mesai/core/auth";
 import { useEffect, useState } from "react";
@@ -47,10 +47,12 @@ export default function SetupPage() {
     setMsg("");
     if (step === 1 && !fullName) return setMsg("Adını gir.");
     if (step === 1 && !terms) return setMsg("Devam etmek için Kullanım Koşulları’nı kabul etmelisin.");
+    const problem = role === "employee" ? setupProblem(step, sched, pay) : null;
+    if (problem) return setMsg(problem);
     if (step < last) { setStep((step + 1) as 2 | 3); window.scrollTo({ top: 0 }); return; }
     setBusy(true);
-    const problem = await completeSetup(createClient(), signupData({ name: fullName, role, sched, pay, shortcutHours }));
-    if (problem) { setBusy(false); return setMsg(problem); }
+    const failed = await completeSetup(createClient(), signupData({ name: fullName, role, sched, pay, shortcutHours }));
+    if (failed) { setBusy(false); return setMsg(failed); }
     await Promise.all([load.profile(true), load.settings(true), load.shortcuts(true)]);
     router.replace("/");
   }
