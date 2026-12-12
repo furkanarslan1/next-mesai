@@ -119,10 +119,18 @@ export function GoalHero({ userId, settings, entries, month, monthLabel, today }
         </div>
       )}
 
+      {/* Toplam kazancın iki parçası: mesai eklendikçe "Mesai kazancı" canlı artar */}
       {g.set && (
-        <p className="text-xs text-muted-foreground tabular-nums">
-          Maaş {money(opt.monthly_salary, cur)}{g.deduction > 0 && <> − kesinti {money(g.deduction, cur)}</>} + mesai {money(g.earned, cur)}
-        </p>
+        <div className="grid grid-cols-2 gap-2.5">
+          <div className="r-md bg-muted px-3 py-2.5">
+            <p className="text-[11px] text-muted-foreground">Maaş{g.deduction > 0 ? " (kesinti düşülmüş)" : ""}</p>
+            <AnimatedNumber value={Math.max(0, opt.monthly_salary - g.deduction)} format={fmtMoney} className="block truncate text-base font-bold tabular-nums" />
+          </div>
+          <div className="r-md bg-muted px-3 py-2.5">
+            <p className="text-[11px] text-muted-foreground">Mesai kazancı · {fmtHrs(g.hoursDone)}</p>
+            <AnimatedNumber value={g.earned} format={fmtMoney} className="block truncate text-base font-bold tabular-nums text-[var(--tint)]" />
+          </div>
+        </div>
       )}
 
       {g.set && pr && (

@@ -211,9 +211,19 @@ export function GoalHero({ userId, settings, entries, month, monthLabel, today }
               )}
             </View>
           </View>
-          <Txt muted style={{ fontSize: 12, lineHeight: 16, fontVariant: ["tabular-nums"] }}>
-            Maaş {money(opt.monthly_salary, cur)}{g.deduction > 0 ? ` − kesinti ${money(g.deduction, cur)}` : ""} + mesai {money(g.earned, cur)}
-          </Txt>
+          {/* Toplam kazancın iki parçası: mesai eklendikçe "Mesai kazancı" canlı artar */}
+          <View style={{ flexDirection: "row", gap: 10 }}>
+            <View style={{ flex: 1, borderRadius: radius.md, backgroundColor: c.muted, paddingVertical: 10, paddingHorizontal: 12 }}>
+              <Txt muted numberOfLines={1} style={{ fontSize: 11, lineHeight: 16.5 }}>Maaş{g.deduction > 0 ? " (kesinti düşülmüş)" : ""}</Txt>
+              <AnimatedNumber value={Math.max(0, opt.monthly_salary - g.deduction)} format={fmtMoney} numberOfLines={1} adjustsFontSizeToFit
+                style={{ fontSize: 16, lineHeight: 22, fontWeight: "700", fontVariant: ["tabular-nums"] }} />
+            </View>
+            <View style={{ flex: 1, borderRadius: radius.md, backgroundColor: c.muted, paddingVertical: 10, paddingHorizontal: 12 }}>
+              <Txt muted numberOfLines={1} style={{ fontSize: 11, lineHeight: 16.5 }}>Mesai kazancı · {fmtHrs(g.hoursDone)}</Txt>
+              <AnimatedNumber value={g.earned} format={fmtMoney} numberOfLines={1} adjustsFontSizeToFit
+                style={{ fontSize: 16, lineHeight: 22, fontWeight: "700", fontVariant: ["tabular-nums"], color: c.tint }} />
+            </View>
+          </View>
           {pr ? (
             <View style={{ flexDirection: "row", gap: 10 }}>
               <Tile>
