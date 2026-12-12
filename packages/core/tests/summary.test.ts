@@ -59,6 +59,28 @@ describe("özet ayrıntıları", () => {
   it("gelir-gider: kalem yoksa yok, varsa kalan", () => {
     expect(summaryDetails(cur, S, null, []).finance).toBeNull();
     const items = [F({ kind: "expense", category: "kira", amount: 10000 }), F({ kind: "income", category: "prim", amount: 500 })];
-    expect(summaryDetails(cur, S, null, items).finance).toEqual({ extra: 500, expense: 10000, left: 30000 + 400 + 500 - 10000 });
+    expect(summaryDetails(cur, S, null, items).finance).toEqual({ extra: 500, expense: 10000, left: 30000 + 400 + 500 - 10000, lagged: false });
+  });
+});
+
+describe("gider hangi maaştan düşer (maaş günü)", () => {
+  it("maaş günü 1–15: gelir geçen ayın çalışmasından; yoksa ya da 16+ ise aynı ay", async () => {
+    const { payMonthOf, paidForPrevMonth } = await import("../src/finance");
+    expect(payMonthOf("2026-12", { ...S, payday: 5 })).toBe("2026-11");
+    expect(payMonthOf("2026-01", { ...S, payday: 15 })).toBe("2025-12");
+    expect(payMonthOf("2026-12", { ...S, payday: 16 })).toBe("2026-12");
+    expect(payMonthOf("2026-12", { ...S, payday: null })).toBe("2026-12");
+    expect(paidForPrevMonth({ ...S, payday: 1 })).toBe(true);
+  });
+  it("ana sayfada kalan, geçen ayın geliriyle hesaplanır", () => {
+    const lag = { ...S, payday: 5 };
+    const cur = [E("2026-12-02", "overtime", 2)];
+    const prev = [E("2026-11-03", "overtime", 6)];
+    const items = [F({ kind: "expense", category: "kira", amount: 10000, month: "2026-12-01" })];
+    const d = summaryDetails(cur, lag, prev, items);
+    // geçen ay: 30000 + 6 sa x 100 = 30600
+    expect(d.finance).toEqual({ extra: 0, expense: 10000, left: 20600, lagged: true });
+    expect(summaryDetails(cur, lag, null, items).finance).toBeNull();
+    expect(summaryDetails(cur, S, null, items).finance?.lagged).toBe(false);
   });
 });

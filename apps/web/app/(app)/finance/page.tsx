@@ -6,9 +6,9 @@ import { tr } from "date-fns/locale";
 import { ChevronLeft, ChevronRight, Plus, Repeat } from "lucide-react";
 import { useMesai } from "@/lib/use-data";
 import { useToday } from "@/lib/now";
-import { monthKey, useEntriesMap, useFinance, useFinanceMap, useProfile } from "@/lib/store";
+import { monthKey, useEntriesMap, useFinance, useFinanceMap, useMonthEntries, useProfile } from "@/lib/store";
 import { money } from "@mesai/core/calc";
-import { categoryKey, CATEGORY_META, financeSummary, type CategoryKey } from "@mesai/core/finance";
+import { categoryKey, CATEGORY_META, financeSummary, payMonthOf, type CategoryKey } from "@mesai/core/finance";
 import { keyOf, lastMonths } from "@mesai/core/reports";
 import type { FinanceItem } from "@mesai/core/types";
 import { CategoryIcon } from "@/components/mesai/category-icon";
@@ -41,10 +41,14 @@ function FinanceView({ today }: { today: Date }) {
   // aşağıdaki tek aylık okumalar ayrı istek atmaz (aynı ay için ikinci istek gitmez).
   const six = lastMonths(today, 6);
   const sixKeys = six.map(keyOf);
+  const { settings } = useMesai(month);
+  // Gelir, o ay yatan maaşın çalışma ayından gelir (maaş günü 1–15 ise geçen ay); giderler bu ayda kalır
+  const payKey = payMonthOf(key, settings);
   const finMap = useFinanceMap(sixKeys);
-  const entMap = useEntriesMap(sixKeys);
+  const entMap = useEntriesMap([...new Set([...sixKeys, ...sixKeys.map((k) => payMonthOf(k, settings))])]);
   const items = useFinance(key);
-  const { entries, settings } = useMesai(month);
+  const entries = useMonthEntries(payKey) ?? [];
+  const payLabel = payKey === key ? "" : format(parseISO(`${payKey}-01`), "MMMM", { locale: tr });
   const cur = settings.currency;
   const todayStr = format(today, "yyyy-MM-dd");
   const defaultDate = key === monthKey(today) ? todayStr : `${key}-01`;
@@ -64,8 +68,9 @@ function FinanceView({ today }: { today: Date }) {
   const limits = Object.entries(settings.budgets ?? {}).filter(([, v]) => v > 0) as [CategoryKey, number][];
   const trend = six.map((d) => {
     const k = keyOf(d);
-    const has = (finMap[k]?.length ?? 0) > 0 || (entMap[k]?.length ?? 0) > 0;
-    const s = financeSummary(finMap[k] ?? [], entMap[k] ?? [], settings);
+    const pk = payMonthOf(k, settings);
+    const has = (finMap[k]?.length ?? 0) > 0 || (entMap[pk]?.length ?? 0) > 0;
+    const s = financeSummary(finMap[k] ?? [], entMap[pk] ?? [], settings);
     return { d, k, income: has ? s.income : 0, expense: has ? s.expense : 0 };
   });
   const trendMax = Math.max(1, ...trend.flatMap((t) => [t.income, t.expense]));
@@ -83,7 +88,7 @@ function FinanceView({ today }: { today: Date }) {
           <p className="text-sm text-muted-foreground">Ay sonu kalan</p>
           <AnimatedNumber value={f.left} format={(n) => money(n, cur)} className={`mt-1 block text-5xl font-bold tracking-tight ${f.left < 0 ? "text-destructive" : ""}`} />
           <p className="mt-2 text-xs text-muted-foreground tabular-nums">
-            Maaş {money(f.salary, cur)}{f.deduction > 0 && <> (kesinti {money(f.deduction, cur)} düşüldü)</>} + mesai {money(f.overtime, cur)}{f.extra > 0 && <> + ek gelir {money(f.extra, cur)}</>} − gider {money(f.expense, cur)}
+            {payLabel ? `${payLabel} maaşı` : "Maaş"} {money(f.salary, cur)}{f.deduction > 0 && <> (kesinti {money(f.deduction, cur)} düşüldü)</>} + {payLabel ? `${payLabel} mesaisi` : "mesai"} {money(f.overtime, cur)}{f.extra > 0 && <> + ek gelir {money(f.extra, cur)}</>} − gider {money(f.expense, cur)}
           </p>
         </div>
         <div className="grid grid-cols-3 gap-2.5">

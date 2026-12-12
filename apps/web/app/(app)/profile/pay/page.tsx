@@ -103,7 +103,7 @@ function GoalView({ settings, today }: { settings: Settings; today: Date }) {
               Brütten nete hesapla
               <span className="text-muted-foreground" aria-hidden>›</span>
             </button>
-        <NumberRow label="Maaş günü" hint="Ayın kaçında yatıyor (özette geri sayım)" placeholder="Örn. 15" inputMode="numeric"
+        <NumberRow label="Maaş günü" hint="Ayın kaçında yatıyor; 1–15 arasıysa bu ayın giderleri geçen ayın maaşından düşer" placeholder="Örn. 15" inputMode="numeric"
           value={f.payday} onChange={(v) => set("payday", v.replace(/[^0-9]/g, "").slice(0, 2))} />
             <NumberRow label="Maaşa dahil mesai" suffix="saat" hint="Maaşın içerdiği mesai saati"
               value={f.included_overtime_hours} onChange={(v) => set("included_overtime_hours", v)} />

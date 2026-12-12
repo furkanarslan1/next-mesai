@@ -4,6 +4,7 @@ import { getDaysInMonth } from "date-fns/getDaysInMonth";
 import { getDay } from "date-fns/getDay";
 import { parseISO } from "date-fns/parseISO";
 import { deductedTypes, entryPay, goalProgress, monthSummary, netWorked, salaryDeduction } from "./calc";
+import { paidForPrevMonth } from "./finance";
 import type { Entry, FinanceItem, Settings } from "./types";
 
 export type OvertimeKind = "weekday" | "sunday" | "holiday";
@@ -56,7 +57,8 @@ export function daysToPayday(today: Date, payday: number | null | undefined) {
 
 /**
  * Ay özeti kartının ayrıntıları: türe göre mesai, kesinti dökümü, geçen aya göre fark (önceki ay yüklüyse)
- * ve gelir-gider (kalem varsa: ek gelir, harcama, kalan).
+ * ve gelir-gider (kalem varsa: ek gelir, harcama, kalan). Maaş geçen ayın çalışmasına yatıyorsa (paidForPrevMonth)
+ * kalan, geçen ayın geliriyle hesaplanır; `prev` yüklenmemişse gelir-gider gösterilmez.
  */
 export function summaryDetails(entries: Entry[], s: Settings, prev: Entry[] | null, items: FinanceItem[] | null) {
   const g = goalProgress(entries, s);
@@ -66,11 +68,14 @@ export function summaryDetails(entries: Entry[], s: Settings, prev: Entry[] | nu
     const pg = goalProgress(prev, s);
     vsPrev = { income: g.income - pg.income, hours: m.hours - monthSummary(prev, s).hours };
   }
-  let finance: { extra: number; expense: number; left: number } | null = null;
-  if (items && items.length) {
+  let finance: { extra: number; expense: number; left: number; lagged: boolean } | null = null;
+  // Maaş geçen ayın çalışmasına yatıyorsa bu ayın harcamaları geçen ayın gelirinden düşer (önceki ay yüklenince)
+  const lagged = paidForPrevMonth(s);
+  const spendable = lagged ? (prev ? goalProgress(prev, s).income : null) : g.income;
+  if (items && items.length && spendable !== null) {
     const extra = items.filter((i) => i.kind === "income").reduce((a, i) => a + i.amount, 0);
     const expense = items.filter((i) => i.kind === "expense").reduce((a, i) => a + i.amount, 0);
-    finance = { extra, expense, left: g.income + extra - expense };
+    finance = { extra, expense, left: spendable + extra - expense, lagged };
   }
   return { byKind: overtimeByKind(entries, s), deduction: deductionDetail(entries, s), vsPrev, finance };
 }
