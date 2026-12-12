@@ -72,3 +72,15 @@ describe("sayfalı okuma (1000 satır sınırı)", () => {
     expect(monthSpan(["2026-05"])).toEqual(["2026-05"]);
   });
 });
+
+describe("gelir-gider kalem sınırları", () => {
+  it("tutar üst sınırı ve kategori karakterleri", async () => {
+    const { financeProblem, MAX_FINANCE_AMOUNT } = await import("../src/finance");
+    expect(financeProblem(MAX_FINANCE_AMOUNT, "Diğer")).toBeNull();
+    expect(financeProblem(MAX_FINANCE_AMOUNT + 1, "Diğer")).toMatch(/en fazla/);
+    expect(financeProblem(100, "Düğün hediyesi (Ayşe)")).toBeNull();
+    expect(financeProblem(100, "Kredi/Kart & aidat-2")).toBeNull();
+    expect(financeProblem(100, "💸💸💸")).toMatch(/harf, rakam/);
+    expect(financeProblem(100, "a​b")).toMatch(/harf, rakam/);
+  });
+});
