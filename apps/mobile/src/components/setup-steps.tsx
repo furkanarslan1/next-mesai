@@ -13,12 +13,12 @@ import { HourlySuggestion } from "@/components/hourly-suggestion";
 import { alpha, radius, useColors } from "@/theme";
 
 /** Adım başlığı: "Adım 2 / 3" ve açıklama (web: StepTitle) */
-export function StepTitle({ n, title }: { n: number; title: string }) {
+export function StepTitle({ n, title, required }: { n: number; title: string; /** Bu adımda zorunlu olanlar */ required: string }) {
   return (
     <View>
       <Txt muted style={{ fontSize: 12, lineHeight: 16, fontWeight: "500" }}>Adım {n} / {SIGNUP_STEPS}</Txt>
       <Txt style={{ fontWeight: "600" }}>{title}</Txt>
-      <Txt muted style={{ fontSize: 12, lineHeight: 16 }}>Hesaplamalar bu bilgilere göre yapılır; bilmediklerini boş bırakıp sonra Ayarlar&apos;dan değiştirebilirsin.</Txt>
+      <Txt muted style={{ fontSize: 12, lineHeight: 16 }}>{required} zorunlu; diğerlerini boş bırakıp sonra Ayarlar&apos;dan değiştirebilirsin.</Txt>
     </View>
   );
 }
@@ -32,14 +32,14 @@ export function WorkStep({ sched, setSched, pay, setPay, shortcutHours, setShort
   const set = <K extends keyof SignupPay>(k: K, v: SignupPay[K]) => setPay({ ...pay, [k]: v });
   return (
     <>
-      <StepTitle n={2} title="Çalışma düzenin" />
+      <StepTitle n={2} title="Çalışma düzenin" required="Giriş ve çıkış saatin" />
       <WorkScheduleFields value={sched} onChange={setSched} />
       <FormSection tone="muted" title="Çalışma günleri" footer={pay.saturday_off
         ? "Haftada 5 gün: cumartesi ve pazar tatil."
         : "Haftada 6 gün: cumartesi normal iş günü, yalnızca pazar tatil."}>
         <SwitchRow label="Cumartesi tatil" hint="İş yerinde cumartesi çalışılmıyorsa açık bırak" value={pay.saturday_off} onChange={(v) => set("saturday_off", v)} />
       </FormSection>
-      <FormSection tone="muted" title="Yıllık izin" footer="Yasal asgari hak: 1–5 yıl 14 gün, 5–15 yıl 20 gün, 15 yıl ve üzeri 26 gün.">
+      <FormSection tone="muted" title="Yıllık izin" footer="Boş bırakırsan yasal asgari 14 gün sayılır. Yasal hak: 1–5 yıl 14 gün, 5–15 yıl 20 gün, 15 yıl ve üzeri 26 gün.">
         <NumberRow label="Yıllık izin hakkı" suffix="gün" placeholder="14" value={pay.annual_leave_days} onChange={(v) => set("annual_leave_days", v.replace(/\D/g, "").slice(0, 2))} />
       </FormSection>
       <View style={{ gap: 8 }}>
@@ -62,7 +62,7 @@ export function PayStep({ pay, setPay, dailyHours }: StepProps & { dailyHours: n
   const line = <View style={{ height: 1, backgroundColor: alpha(c.border, 0.6) }} />;
   return (
     <>
-      <StepTitle n={3} title="Ücret ve hedef" />
+      <StepTitle n={3} title="Ücret ve hedef" required="Net maaşın ve brüt saatlik ücretin" />
       <FormSection tone="muted" title="Maaş" footer="Bordrondaki net rakamları gir. Maaşa dahil mesai yoksa boş bırak; örneğin maaşın 10,5 saat mesai içeriyorsa 10,5 yaz.">
         <NumberRow label="Aylık net maaş" suffix="₺" value={pay.monthly_salary} onChange={(v) => set("monthly_salary", v)} />
         <NumberRow label="Maaşa dahil mesai" suffix="saat" hint="Maaşın içerdiği mesai saati" value={pay.included_overtime_hours} onChange={(v) => set("included_overtime_hours", v)} />

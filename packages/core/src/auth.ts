@@ -44,13 +44,40 @@ export type SignupPay = {
   goal_mode: "amount" | "hours"; monthly_goal_amount: string; monthly_goal_hours: string;
   saturday_off: boolean; annual_leave_days: string;
 };
-export const DEFAULT_SCHEDULE: WorkSchedule = { work_start: "08:00", work_end: "16:00", has_shift: false, shift_type: "day" };
-/** Varsayılanlar veritabanı sütun varsayılanlarıyla aynı; tutar/saat alanları boş (0) başlar. */
+/** Kurulumda saatler boş başlar: kullanıcı kendi giriş/çıkış saatini seçmek zorunda (setupProblem). */
+export const DEFAULT_SCHEDULE: WorkSchedule = { work_start: "", work_end: "", has_shift: false, shift_type: "day" };
+/**
+ * Kurulum formunun başlangıcı: kişiye özel her şey boş (maaş, ücret, hedef, izin hakkı). Yalnızca yasal
+ * mesai oranları (%150 / %150 / %200) ve cumartesi tatil hazır gelir; yıllık izin boşsa yasal asgari 14 gün.
+ */
 export const DEFAULT_SIGNUP_PAY: SignupPay = {
   monthly_salary: "", hourly_rate: "", included_overtime_hours: "", weekday_percent: 150, sunday_percent: 150, holiday_percent: 200,
   sick_leave_unpaid: false, sick_deducts_overtime: false, sunday_rate: "", holiday_rate: "",
-  goal_mode: "amount", monthly_goal_amount: "", monthly_goal_hours: "", saturday_off: true, annual_leave_days: "14",
+  goal_mode: "amount", monthly_goal_amount: "", monthly_goal_hours: "", saturday_off: true, annual_leave_days: "",
 };
+/** Kurulumda makul üst sınırlar (yanlışlıkla fazladan sıfır yazmayı yakalar) */
+export const MAX_SALARY = 10_000_000;
+export const MAX_HOURLY = 100_000;
+
+/**
+ * Kurulum adımının eksiği: null = devam edilebilir. Zorunlu olanlar: 2. adımda giriş/çıkış saati,
+ * 3. adımda net maaş ve brüt saatlik ücret (bunlar olmadan mesai kazancı ve hedef hesaplanamaz).
+ */
+export function setupProblem(step: number, sched: WorkSchedule, pay: SignupPay): string | null {
+  if (step === 2) {
+    if (!sched.work_start || !sched.work_end) return "Giriş ve çıkış saatini seç.";
+    if (sched.work_start === sched.work_end) return "Giriş ve çıkış saati aynı olamaz.";
+  }
+  if (step === 3) {
+    const salary = parsePositive(pay.monthly_salary), hourly = parsePositive(pay.hourly_rate);
+    if (!(salary > 0)) return "Aylık net maaşını gir.";
+    if (salary > MAX_SALARY) return "Aylık maaş çok yüksek görünüyor; fazladan sıfır yazmış olabilir misin?";
+    if (!(hourly > 0)) return "Brüt saatlik ücretini gir. Bilmiyorsan maaşına göre önerilen tutarı kullanabilirsin.";
+    if (hourly > MAX_HOURLY) return "Saatlik ücret çok yüksek görünüyor; fazladan sıfır yazmış olabilir misin?";
+  }
+  return null;
+}
+
 /** Çalışan kaydı kaç adım: 1 hesap, 2 çalışma düzeni, 3 ücret ve hedef */
 export const SIGNUP_STEPS = 3;
 export const DEFAULT_SHORTCUT_HOURS = [2.5, 6.5];

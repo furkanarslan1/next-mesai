@@ -1,5 +1,5 @@
 import {
-  completeSetup, dailyHoursOf, DEFAULT_SCHEDULE, DEFAULT_SHORTCUT_HOURS, DEFAULT_SIGNUP_PAY, MAX_NAME, SIGNUP_STEPS, signupData,
+  completeSetup, dailyHoursOf, DEFAULT_SCHEDULE, DEFAULT_SHORTCUT_HOURS, DEFAULT_SIGNUP_PAY, MAX_NAME, SIGNUP_STEPS, setupProblem, signupData,
   type SignupPay, type WorkSchedule,
 } from "@mesai/core/auth";
 import { useEffect, useRef, useState } from "react";
@@ -48,10 +48,12 @@ export default function Setup() {
     setMsg("");
     if (step === 1 && !fullName) return setMsg("Adını gir.");
     if (step === 1 && !terms) return setMsg("Devam etmek için Kullanım Koşulları’nı kabul etmelisin.");
+    const problem = role === "employee" ? setupProblem(step, sched, pay) : null;
+    if (problem) return setMsg(problem);
     if (step < last) return setStep((step + 1) as 2 | 3);
     setBusy(true);
-    const problem = await completeSetup(supabase, signupData({ name: fullName, role, sched, pay, shortcutHours }));
-    if (problem) { setBusy(false); return setMsg(problem); }
+    const failed = await completeSetup(supabase, signupData({ name: fullName, role, sched, pay, shortcutHours }));
+    if (failed) { setBusy(false); return setMsg(failed); }
     await Promise.all([load.settings(true), load.shortcuts(true)]);
     await load.profile(true);
   }
