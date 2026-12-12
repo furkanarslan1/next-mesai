@@ -118,7 +118,7 @@ function PayForm({ settings }: { settings: Settings }) {
           <Txt style={{ fontSize: 15, fontWeight: "500", color: c.tint }}>Brütten nete hesapla</Txt>
           <Txt muted style={{ fontSize: 17 }}>›</Txt>
         </Pressable>
-        <NumberRow label="Maaş günü" hint="Ayın kaçında yatıyor (özette geri sayım)" placeholder="Örn. 15"
+        <NumberRow label="Maaş günü" hint="Ayın kaçında yatıyor; 1–15 arasıysa bu ayın giderleri geçen ayın maaşından düşer" placeholder="Örn. 15"
           value={f.payday} onChange={(v) => set("payday", v.replace(/[^0-9]/g, "").slice(0, 2))} />
         <NumberRow label="Maaşa dahil mesai" suffix="saat" hint="Maaşın içerdiği mesai saati"
           value={f.included_overtime_hours} onChange={(v) => set("included_overtime_hours", v)} />

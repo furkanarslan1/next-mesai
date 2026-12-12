@@ -1,6 +1,6 @@
 import { money } from "@mesai/core/calc";
 import { errorText } from "@mesai/core/errors";
-import { CATEGORY_META, categoryKey, financeSummary, type CategoryKey } from "@mesai/core/finance";
+import { CATEGORY_META, categoryKey, financeSummary, payMonthOf, type CategoryKey } from "@mesai/core/finance";
 import { keyOf, lastMonths } from "@mesai/core/reports";
 import { DEFAULT_SETTINGS } from "@mesai/core/settings";
 import type { FinanceItem } from "@mesai/core/types";
@@ -43,11 +43,14 @@ export default function FinanceScreen() {
   // Önce 6 aylık aralık istenir: bu ay da içinde olduğundan tek aylık okumalar ayrı istek atmaz
   const six = lastMonths(today, 6);
   const sixKeys = six.map(keyOf);
-  const finMap = useFinanceMap(sixKeys);
-  const entMap = useEntriesMap(sixKeys);
-  const items = useFinance(key);
-  const entries = useMonthEntries(key) ?? [];
   const settings = useSettings() ?? DEFAULT_SETTINGS;
+  // Gelir, o ay yatan maaşın çalışma ayından gelir (maaş günü 1–15 ise geçen ay); giderler bu ayda kalır
+  const payKey = payMonthOf(key, settings);
+  const finMap = useFinanceMap(sixKeys);
+  const entMap = useEntriesMap([...new Set([...sixKeys, ...sixKeys.map((k) => payMonthOf(k, settings))])]);
+  const items = useFinance(key);
+  const entries = useMonthEntries(payKey) ?? [];
+  const payLabel = payKey === key ? "" : format(parseISO(`${payKey}-01`), "MMMM", { locale: tr });
   const cur = settings.currency;
   const defaultDate = key === monthKey(today) ? todayStr : `${key}-01`;
   const title = format(month, "MMMM yyyy", { locale: tr });
@@ -77,8 +80,9 @@ export default function FinanceScreen() {
   const limits = Object.entries(settings.budgets ?? {}).filter(([, v]) => v > 0) as [CategoryKey, number][];
   const trend = six.map((d) => {
     const k = keyOf(d);
-    const has = (finMap[k]?.length ?? 0) > 0 || (entMap[k]?.length ?? 0) > 0;
-    const s = financeSummary(finMap[k] ?? [], entMap[k] ?? [], settings);
+    const pk = payMonthOf(k, settings);
+    const has = (finMap[k]?.length ?? 0) > 0 || (entMap[pk]?.length ?? 0) > 0;
+    const s = financeSummary(finMap[k] ?? [], entMap[pk] ?? [], settings);
     return { d, k, income: has ? s.income : 0, expense: has ? s.expense : 0 };
   });
   const trendMax = Math.max(1, ...trend.flatMap((t) => [t.income, t.expense]));
@@ -92,7 +96,7 @@ export default function FinanceScreen() {
           <Txt muted style={{ fontSize: 14, lineHeight: 20 }}>Ay sonu kalan</Txt>
           <AnimatedNumber value={f.left} format={(n) => money(n, cur)} numberOfLines={1} adjustsFontSizeToFit style={{ marginTop: 4, fontSize: 48, lineHeight: 48, fontWeight: "700", letterSpacing: -1.2, color: f.left < 0 ? c.destructive : c.foreground }} />
           <Txt muted style={{ marginTop: 8, fontSize: 12, lineHeight: 16, textAlign: "center", fontVariant: ["tabular-nums"] }}>
-            Maaş {money(f.salary, cur)}{f.deduction > 0 ? ` (kesinti ${money(f.deduction, cur)} düşüldü)` : ""} + mesai {money(f.overtime, cur)}{f.extra > 0 ? ` + ek gelir ${money(f.extra, cur)}` : ""} − gider {money(f.expense, cur)}
+            {payLabel ? `${payLabel} maaşı` : "Maaş"} {money(f.salary, cur)}{f.deduction > 0 ? ` (kesinti ${money(f.deduction, cur)} düşüldü)` : ""} + {payLabel ? `${payLabel} mesaisi` : "mesai"} {money(f.overtime, cur)}{f.extra > 0 ? ` + ek gelir ${money(f.extra, cur)}` : ""} − gider {money(f.expense, cur)}
           </Txt>
         </View>
         <View style={{ flexDirection: "row", gap: 10 }}>

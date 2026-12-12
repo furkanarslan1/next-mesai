@@ -82,7 +82,7 @@ function SummaryDetails({ entries, settings, month, today }: { entries: Entry[];
   if (d.finance) {
     if (d.finance.extra > 0) rows.push({ label: "Ek gelir", value: `+${money(d.finance.extra, cur)}`, tone: "good" });
     rows.push({ label: "Harcamalar", value: `−${money(d.finance.expense, cur)}` });
-    rows.push({ label: "Cebinde kalan", value: money(d.finance.left, cur), tone: d.finance.left < 0 ? "bad" : "good" });
+    rows.push({ label: "Cebinde kalan", hint: d.finance.lagged ? "geçen ayın maaşı ve mesaisinden" : undefined, value: money(d.finance.left, cur), tone: d.finance.left < 0 ? "bad" : "good" });
   }
   if (!rows.length && !showPrev && payIn === null) return null;
 

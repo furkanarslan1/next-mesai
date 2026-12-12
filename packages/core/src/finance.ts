@@ -1,5 +1,18 @@
+import { addMonths } from "date-fns/addMonths";
+import { format } from "date-fns/format";
+import { parseISO } from "date-fns/parseISO";
 import type { Entry, FinanceItem, Settings } from "./types";
 import { monthSummary, salaryDeduction } from "./calc";
+
+/**
+ * Maaş günü ayın 1–15'i arasındaysa maaş (ve mesai) geçen ayın çalışmasının karşılığıdır: Kasım maaşı 5 Aralık'ta
+ * yatar ve Aralık'ta harcanır. Maaş günü yoksa ya da 16'sı ve sonrasıysa aynı ayın maaşı o ay yatar.
+ */
+export const paidForPrevMonth = (s: Settings) => !!s.payday && s.payday >= 1 && s.payday <= 15;
+
+/** "yyyy-MM" ayında harcanan gelir hangi çalışma ayının maaşı ve mesaisi? Gelir-gider bu ayın kayıtlarıyla hesaplanır. */
+export const payMonthOf = (key: string, s: Settings) =>
+  paidForPrevMonth(s) ? format(addMonths(parseISO(`${key}-01`), -1), "yyyy-MM") : key;
 
 export type FinanceKind = FinanceItem["kind"];
 export type CategoryKey =
@@ -48,7 +61,10 @@ export function financeProblem(amount: number, category: string): string | null 
   return null;
 }
 
-/** Bir ayın gelir-gider özeti. Maaş (kesinti düşülmüş) ve mesai kazancı otomatik gelirdir. */
+/**
+ * Bir ayın gelir-gider özeti. Maaş (kesinti düşülmüş) ve mesai kazancı otomatik gelirdir. `entries` o ay
+ * yatan maaşın çalışma ayının kayıtlarıdır (payMonthOf): giderler takvim ayında kalır.
+ */
 export function financeSummary(items: FinanceItem[], entries: Entry[], s: Settings) {
   const ded = salaryDeduction(entries, s);
   const salary = Math.max(0, s.monthly_salary - ded.amount);
