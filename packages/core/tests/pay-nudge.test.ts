@@ -1,21 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { hourlyFromSalary, missingPay } from "../src/calc";
-import { grossToNet } from "../src/tax";
-import { SETTINGS } from "./helpers";
+import { baseRate, hourlyFromSalary, missingPay, monthSummary } from "../src/calc";
+import { SETTINGS, entry as E } from "./helpers";
 
-describe("ücret bilgisi eksik uyarısı ve maaştan saatlik ücret", () => {
-  it("net maaş brüte çevrilir, brüt ÷ 225, kuruşa yuvarlanır", () => {
-    // 2026 asgari ücret: brüt 33.030 → saatlik brüt 146,80
-    const jan = new Date(2026, 0, 15);
-    const minNet = grossToNet(33030, 2026, 1).net;
-    expect(Math.abs(hourlyFromSalary(minNet, jan) - 146.8)).toBeLessThanOrEqual(0.01);
-    expect(hourlyFromSalary(45000, jan)).toBeGreaterThan(200);
-    expect(hourlyFromSalary(0, jan)).toBe(0);
+describe("maaştan saatlik ücret ve ücret eksik uyarısı", () => {
+  it("saatlik = maaş ÷ 225, kuruşa yuvarlanır", () => {
+    expect(hourlyFromSalary(41281)).toBe(183.47);
+    expect(hourlyFromSalary(0)).toBe(0);
   });
-  it("saatlik ücret varsa uyarı yok; yoksa maaşa göre tür", () => {
+  it("41.281 TL maaş, %150 hafta içi: 1 saat mesai ≈ 275 TL", () => {
+    const s = { ...SETTINGS, monthly_salary: 41281, base_hourly_rate: null, hourly_rate: 0, weekday_percent: 150 };
+    expect(baseRate(s)).toBe(183.47);
+    expect(monthSummary([E("2026-12-23", "overtime", 1)], s).earned).toBeCloseTo(275.21, 2);
+  });
+  it("saatlik ücret elle girildiyse o kullanılır", () => {
+    expect(baseRate({ ...SETTINGS, monthly_salary: 41281, base_hourly_rate: 200 })).toBe(200);
+  });
+  it("maaş ya da saatlik ücret varsa uyarı yok", () => {
     expect(missingPay({ ...SETTINGS, base_hourly_rate: 200, monthly_salary: 0 })).toBeNull();
     expect(missingPay({ ...SETTINGS, base_hourly_rate: null, hourly_rate: 300, monthly_salary: 0 })).toBeNull();
-    expect(missingPay({ ...SETTINGS, base_hourly_rate: null, hourly_rate: 0, monthly_salary: 45000 })).toBe("hourly");
+    expect(missingPay({ ...SETTINGS, base_hourly_rate: null, hourly_rate: 0, monthly_salary: 45000 })).toBeNull();
     expect(missingPay({ ...SETTINGS, base_hourly_rate: null, hourly_rate: 0, monthly_salary: 0 })).toBe("all");
   });
 });

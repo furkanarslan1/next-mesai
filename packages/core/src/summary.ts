@@ -14,7 +14,7 @@ const kindOf = (e: Entry): OvertimeKind => (e.type === "holiday" ? "holiday" : g
 
 /**
  * Mesainin türe göre dökümü (hafta içi / pazar / resmi tatil): net saat (rapor düşümünden sonra) ve kazanç.
- * Maaşa dahil saatler günlük sırayla tüketildiği için (monthSummary ile aynı) kazanç toplamı ayın net mesai kazancına eşittir.
+ * Maaşa dahil saatler günlük sırayla tüketildiği için (monthSummary ile aynı) kazanç toplamı ayın mesai kazancına eşittir.
  */
 export function overtimeByKind(entries: Entry[], s: Settings) {
   const { worked } = netWorked(entries, s);
@@ -30,10 +30,6 @@ export function overtimeByKind(entries: Entry[], s: Settings) {
     k.hours += h;
     k.amount += entryPay({ ...e, hours: h - covered }, s);
   });
-  // Tür tutarları brüt hesaplanır; toplamları ayın net mesai kazancına eşit olsun diye aynı oranla nete çevrilir
-  const m = monthSummary(entries, s);
-  const ratio = m.grossEarned > 0 ? m.earned / m.grossEarned : 0;
-  (Object.keys(out) as OvertimeKind[]).forEach((k) => { out[k].amount *= ratio; });
   return (Object.keys(out) as OvertimeKind[]).filter((k) => out[k].hours > 0).map((k) => ({ kind: k, label: OVERTIME_KIND_LABEL[k], ...out[k] }));
 }
 

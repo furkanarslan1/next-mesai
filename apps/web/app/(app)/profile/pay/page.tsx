@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { useToday } from "@/lib/now";
 import { errorText } from "@mesai/core/errors";
 import { mutate, useProfile, useSettings, useMonthEntries, monthKey } from "@/lib/store";
-import { baseRate, goalProgress, hrs, money } from "@mesai/core/calc";
+import { customRate, goalProgress, hrs, money } from "@mesai/core/calc";
 import { haptic } from "@/lib/haptics";
 import { Page } from "@/components/mesai/page";
 import type { Settings } from "@mesai/core/types";
@@ -27,7 +27,7 @@ const paydayOf = (v: string) => { const d = Math.round(Number(v.replace(",", "."
 const str = (n: number) => (n > 0 ? String(n) : "");
 const round2 = (n: number) => Math.round(n * 100) / 100;
 const toForm = (s: Settings): Form => ({
-  monthly_salary: str(s.monthly_salary), base_hourly_rate: str(round2(baseRate(s))),
+  monthly_salary: str(s.monthly_salary), base_hourly_rate: str(round2(customRate(s))),
   sunday_rate: str(s.sunday_rate), holiday_rate: str(s.holiday_rate), included_overtime_hours: str(s.included_overtime_hours),
   weekday_percent: s.weekday_percent, sunday_percent: s.sunday_percent, holiday_percent: s.holiday_percent, sick_leave_unpaid: s.sick_leave_unpaid, sick_deducts_overtime: s.sick_deducts_overtime,
   goal_mode: s.goal_mode, monthly_goal_amount: str(s.monthly_goal_amount), monthly_goal_hours: str(s.monthly_goal_hours),
@@ -97,8 +97,8 @@ function GoalView({ settings, today }: { settings: Settings; today: Date }) {
 
       <div className="grid items-start gap-5 md:grid-cols-2">
         <div className="space-y-5">
-          <FormSection title="Maaş" footer="Bordrondaki sicil (net) maaşın. Maaşa dahil mesai yoksa boş bırak; örneğin maaşın 10,5 saat mesai içeriyorsa 10,5 yaz.">
-            <NumberRow label="Aylık net maaş" suffix="₺" value={f.monthly_salary} onChange={(v) => set("monthly_salary", v)} />
+          <FormSection title="Maaş" footer="Eline geçen aylık maaşın. Maaşa dahil mesai yoksa boş bırak; örneğin maaşın 10,5 saat mesai içeriyorsa 10,5 yaz.">
+            <NumberRow label="Aylık maaş" suffix="₺" value={f.monthly_salary} onChange={(v) => set("monthly_salary", v)} />
             <button type="button" onClick={() => setGrossOpen(true)} className="flex min-h-[3.25rem] w-full items-center justify-between gap-3 px-4 text-left text-[15px] font-medium text-[var(--tint)]">
               Brütten nete hesapla
               <span className="text-muted-foreground" aria-hidden>›</span>
@@ -114,9 +114,9 @@ function GoalView({ settings, today }: { settings: Settings; today: Date }) {
 
           <FormSection title="Mesai ücreti" tone="card"
             footer={`Hafta içi ${rateText(f.weekday_percent)} · Pazar ${rateText(f.sunday_percent)} · Resmi tatil ${rateText(f.holiday_percent)}. Maaşa dahil saatlerin üstü bu ücretlerle eklenir.`}>
-            <NumberRow label="Brüt saatlik ücret (%100)" suffix="₺" hint="Bordrodaki “Ek. Mes. %100” ücreti; mesai kazancın nete çevrilir"
+            <NumberRow label="Saatlik ücret (%100)" suffix="₺" hint="İsteğe bağlı. Boş bırakırsan maaş ÷ 225 kullanılır"
               value={f.base_hourly_rate} onChange={(v) => set("base_hourly_rate", v)} />
-            <HourlySuggestion salary={f.monthly_salary} hourly={f.base_hourly_rate} onUse={(v) => set("base_hourly_rate", v)} />
+            <HourlySuggestion salary={f.monthly_salary} hourly={f.base_hourly_rate} />
             <PercentRow label="Hafta içi mesai" value={f.weekday_percent} onChange={(v) => set("weekday_percent", v)} />
             <PercentRow label="Pazar mesaisi" value={f.sunday_percent} onChange={(v) => set("sunday_percent", v)} />
             <PercentRow label="Resmi tatil mesaisi" value={f.holiday_percent} onChange={(v) => set("holiday_percent", v)} />
