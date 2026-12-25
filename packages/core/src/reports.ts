@@ -3,7 +3,7 @@ import { addMonths } from "date-fns/addMonths";
 import { format } from "date-fns/format";
 import { getDaysInMonth } from "date-fns/getDaysInMonth";
 import { startOfMonth } from "date-fns/startOfMonth";
-import { goalProgress, hrs, money, monthSummary, paidHoursByPercent, salaryDeduction } from "./calc";
+import { goalProgress, hrs, money, monthSummary, paidHoursByPercent, salaryDeduction, weekdayRate } from "./calc";
 import { OFF_TYPES, isRestDay } from "./day";
 import { holidayName } from "./holidays";
 import type { Entry, Payslip, Settings } from "./types";
@@ -96,13 +96,31 @@ export function projection(entries: Entry[], s: Settings, today: Date) {
   }
   const onTrack = g.set && (g.mode === "hours" ? projectedHours >= g.goal : projectedIncome >= g.goal);
   return {
-    elapsed, remaining, byWorkdays, workdaysTotal, workdaysPast,
+    elapsed, remaining, byWorkdays, workdaysTotal, workdaysPast, workdaysLeft,
+    /** Bugünden sonra ay sonuna kalan takvim günü */
+    calendarLeft: total - elapsed,
     /** İlk iş günlerinde tahmin güvenilir değil */
     early: workdaysPast < EARLY_WORKDAYS,
     projectedHours, projectedEarned, projectedIncome,
     neededHours, perDay: remaining > 0 ? neededHours / remaining : neededHours,
     goalSet: g.set, mode: g.mode, goal: g.goal, onTrack, reached: g.set && neededHours <= 0,
   };
+}
+
+/**
+ * Kalan her iş günü `perDay` saat (ör. ilk kısayol) hafta içi mesai yapılırsa ay sonu: saat ve gelir. Ortalamaya
+ * dayanmaz, kayda ay ortasında başlayan kullanıcıda da doğru çıkar. Maaşa dahil saatin dolmamış kısmı önce tüketilir.
+ */
+export function paceProjection(entries: Entry[], s: Settings, today: Date, perDay: number) {
+  const p = projection(entries, s, today);
+  const m = monthSummary(entries, s);
+  const g = goalProgress(entries, s);
+  const days = p.workdaysLeft;
+  const future = Math.max(0, perDay) * days;
+  const hours = m.hours + future;
+  const income = g.income + Math.max(0, future - m.quotaLeft) * weekdayRate(s);
+  const onTrack = g.set && (g.mode === "hours" ? hours >= g.goal : income >= g.goal);
+  return { perDay, days, hours, income, onTrack, mode: g.mode };
 }
 
 /** "kalan 12 iş günü" / "kalan 2 gün" */

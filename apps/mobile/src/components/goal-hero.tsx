@@ -5,13 +5,14 @@ import { format } from "date-fns/format";
 import { parseISO } from "date-fns/parseISO";
 import { errorText } from "@mesai/core/errors";
 import { parseNum } from "@mesai/core/num";
-import { projection, remainingLabel } from "@mesai/core/reports";
+import { paceProjection, projection } from "@mesai/core/reports";
+import { DEFAULT_SHORTCUT_HOURS } from "@mesai/core/auth";
 import type { Entry, Settings } from "@mesai/core/types";
 import { Pencil, Target } from "@/components/icons";
 import { useOptimistic, useState, useTransition } from "react";
 import { TextInput, View } from "react-native";
 import { haptic } from "@/lib/haptics";
-import { mutate, useFinance, useMonthEntries } from "@/lib/store";
+import { mutate, useFinance, useMonthEntries, useShortcuts } from "@/lib/store";
 import { radius, useColors } from "@/theme";
 import { Dialog } from "./dialog";
 import { Segmented } from "./form";
@@ -139,7 +140,11 @@ export function GoalHero({ userId, settings, entries, month, monthLabel, today }
   const [value, setValue] = useState("");
 
   const g = goalProgress(entries, opt);
+  const shortcuts = useShortcuts();
   const pr = today ? projection(entries, opt, today) : null;
+  // Sabit mesai: ilk kısayol (yoksa 2,5 saat)
+  const step = shortcuts?.[0]?.hours ?? DEFAULT_SHORTCUT_HOURS[0];
+  const pace = today ? paceProjection(entries, opt, today, step) : null;
   const cur = opt.currency;
   const burst = useRiseBurst(monthLabel, g.set && g.percent >= 100 ? 1 : 0, true);
   const ringPop = usePop(burst);
@@ -223,31 +228,17 @@ export function GoalHero({ userId, settings, entries, month, monthLabel, today }
                 style={{ fontSize: 16, lineHeight: 22, fontWeight: "700", fontVariant: ["tabular-nums"], color: c.tint }} />
             </View>
           </View>
-          {pr ? (
+          {pr && pace ? (
             <View style={{ flexDirection: "row", gap: 10 }}>
               <Tile>
-                <Txt muted style={styles.tileLabel}>Bu tempoyla ay sonu</Txt>
-                {pr.early ? (
-                  <>
-                    <Txt muted numberOfLines={1} adjustsFontSizeToFit style={styles.tileValue}>Henüz erken</Txt>
-                    <Txt muted style={[styles.tileLabel, { marginTop: 2 }]}>birkaç iş günü sonra</Txt>
-                  </>
-                ) : (
-                  <>
-                    <Txt numberOfLines={1} adjustsFontSizeToFit style={styles.tileValue}>{pr.mode === "hours" ? fmtHrs(pr.projectedHours) : money(pr.projectedIncome, cur)}</Txt>
-                    <Txt style={[styles.tileLabel, { marginTop: 2, fontWeight: "500", color: pr.onTrack ? c.tint : c.mutedForeground }]}>{pr.onTrack ? "Hedefin üstünde" : "Hedefin altında"}</Txt>
-                  </>
-                )}
+                <Txt muted style={styles.tileLabel}>{pace.days > 0 ? `Günde ${fmtHrs(step)} mesaiyle ay sonu` : "Ay sonu"}</Txt>
+                <Txt numberOfLines={1} adjustsFontSizeToFit style={styles.tileValue}>{pace.mode === "hours" ? fmtHrs(pace.hours) : money(pace.income, cur)}</Txt>
+                <Txt style={[styles.tileLabel, { marginTop: 2, fontWeight: "500", color: pace.onTrack ? c.tint : c.mutedForeground }]}>{pace.onTrack ? "Hedefin üstünde" : "Hedefin altında"}</Txt>
               </Tile>
               <Tile>
-                <Txt muted style={styles.tileLabel}>Hedef için günlük</Txt>
-                {pr.reached ? <Txt style={[styles.tileValue, { color: c.tint }]}>Tamamlandı</Txt>
-                  : (
-                    <>
-                      <Txt style={styles.tileValue}>{fmtHrs(pr.perDay)}</Txt>
-                      <Txt muted style={[styles.tileLabel, { marginTop: 2 }]}>{remainingLabel(pr)}</Txt>
-                    </>
-                  )}
+                <Txt muted style={styles.tileLabel}>Kalan iş günü</Txt>
+                <Txt style={styles.tileValue}>{pr.workdaysLeft} gün</Txt>
+                <Txt muted style={[styles.tileLabel, { marginTop: 2 }]}>{pr.calendarLeft > 0 ? `ay sonuna ${pr.calendarLeft} gün` : "ayın son günü"}</Txt>
               </Tile>
             </View>
           ) : null}
