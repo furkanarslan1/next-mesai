@@ -109,8 +109,8 @@ export function GoalHero({ userId, settings, entries, month, monthLabel, today }
               <>
                 <Stat label="Bu ay kazanç"><AnimatedNumber value={g.income} format={fmtMoney} /></Stat>
                 <Stat label="Kalan">{remainingMoney > 0 ? <AnimatedNumber value={remainingMoney} format={fmtMoney} /> : <span className="text-[var(--tint)]">Tamamlandı</span>}</Stat>
-                {/* Hedef için DAHA yapılması gereken mesai; ay toplamı altında küçük */}
-                <Stat label="Kalan mesai" small note={remainingMoney > 0 ? `toplam ${fmtHrs(g.hoursNeeded)}` : undefined}>
+                {/* Hedef için DAHA yapılması gereken mesai */}
+                <Stat label="Kalan mesai" small>
                   {remainingMoney > 0 ? <AnimatedNumber value={g.hoursLeft} format={fmtHrs} /> : <span className="text-[var(--tint)]">Tamamlandı</span>}
                 </Stat>
               </>
