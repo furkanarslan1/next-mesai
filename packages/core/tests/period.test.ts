@@ -4,7 +4,6 @@ import { periodMonths, periodRange, periodSummary } from "../src/period";
 import { SETTINGS as S, day, entry as E } from "./helpers";
 // Bu dosya mesai mekaniğini (dahil saat, rapor düşümü, oranlar) brüt tutarlarla ölçer: vergi "brüt = net" sayılır.
 // Gerçek brüt → net çevrimi tests/net-overtime.test.ts'te.
-vi.mock("../src/tax", () => ({ grossToNet: (g: number) => ({ net: g }), netToGross: (n: number) => n }));
 
 describe("dönem aralığı", () => {
   it("hafta pazartesi başlar, pazar biter", () => {
