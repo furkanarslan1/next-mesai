@@ -205,8 +205,7 @@ export function GoalHero({ userId, settings, entries, month, monthLabel, today }
                 <>
                   <HeroStat label="Bu ay kazanç" value={g.income} format={fmtMoney} />
                   <HeroStat label="Kalan" value={remainingMoney} format={fmtMoney} done={remainingMoney <= 0} />
-                  <HeroStat label="Kalan mesai" value={g.hoursLeft} format={fmtHrs} small done={remainingMoney <= 0}
-                    note={remainingMoney > 0 ? `toplam ${fmtHrs(g.hoursNeeded)}` : undefined} />
+                  <HeroStat label="Kalan mesai" value={g.hoursLeft} format={fmtHrs} small done={remainingMoney <= 0} />
                 </>
               )}
             </View>
