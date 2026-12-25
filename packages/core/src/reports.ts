@@ -108,20 +108,54 @@ export function projection(entries: Entry[], s: Settings, today: Date) {
 }
 
 /**
+ * Cumartesi gelinirse kaç saat çalışılır: en uzun kısayol ilk kısayoldan uzunsa o (ör. 2,5 / 6,5 → 6,5; kullanıcı
+ * işyerine göre 7 yaparsa 7), yoksa günlük çalışma saati. Böylece 6,5 / 7 / 8 saatlik işyerleri ayrı ayar istemez.
+ */
+export function saturdayHoursOf(shortcutHours: number[], s: Settings) {
+  const valid = shortcutHours.filter((h) => h > 0);
+  const longest = Math.max(0, ...valid);
+  if (valid.length > 1 && longest > valid[0]) return longest;
+  return Math.max(0, Number(s.daily_hours) || 0) || 8;
+}
+
+/**
  * Kalan her iş günü `perDay` saat (ör. ilk kısayol) hafta içi mesai yapılırsa ay sonu: saat ve gelir. Ortalamaya
  * dayanmaz, kayda ay ortasında başlayan kullanıcıda da doğru çıkar. Maaşa dahil saatin dolmamış kısmı önce tüketilir.
+ * Cumartesi tatilse ve ayın kalanında cumartesi varsa `withSaturday`: cumartesiler de `saturdayHours` gelinirse.
  */
-export function paceProjection(entries: Entry[], s: Settings, today: Date, perDay: number) {
+export function paceProjection(entries: Entry[], s: Settings, today: Date, perDay: number, saturdayHours = 0) {
   const p = projection(entries, s, today);
   const m = monthSummary(entries, s);
   const g = goalProgress(entries, s);
+  const rate = weekdayRate(s);
   const days = p.workdaysLeft;
-  const future = Math.max(0, perDay) * days;
-  const hours = m.hours + future;
-  const income = g.income + Math.max(0, future - m.quotaLeft) * weekdayRate(s);
-  const onTrack = g.set && (g.mode === "hours" ? hours >= g.goal : income >= g.goal);
-  return { perDay, days, hours, income, onTrack, mode: g.mode };
+  const at = (future: number) => {
+    const hours = m.hours + future;
+    const income = g.income + Math.max(0, future - m.quotaLeft) * rate;
+    return { hours, income, onTrack: g.set && (g.mode === "hours" ? hours >= g.goal : income >= g.goal) };
+  };
+  const base = at(Math.max(0, perDay) * days);
+  // Kalan cumartesiler (tatil, izin ya da zaten mesai girilmiş olanlar hariç; bugün mesaisi girilmediyse bugün dahil)
+  const saturdayOff = s.saturday_off ?? true;
+  let saturdays = 0;
+  if (saturdayOff && saturdayHours > 0) {
+    const busy = new Set(entries.map((e) => e.work_date));
+    const first = startOfMonth(today);
+    for (let i = today.getDate() - 1; i < getDaysInMonth(today); i++) {
+      const d = addDays(first, i);
+      const key = format(d, "yyyy-MM-dd");
+      if (d.getDay() === 6 && !holidayName(key) && !busy.has(key)) saturdays++;
+    }
+  }
+  const withSaturday = saturdays > 0 ? { saturdays, saturdayHours, ...at(Math.max(0, perDay) * days + saturdayHours * saturdays) } : null;
+  return { perDay, days, saturdayOff, ...base, mode: g.mode, withSaturday };
 }
+
+/** "Kalan 4 iş günü (cumartesi hariç), günde 2,5 saat mesaiyle" */
+export const paceLabel = (p: { days: number; perDay: number; saturdayOff: boolean }) =>
+  p.days > 0 ? `Kalan ${p.days} iş günü${p.saturdayOff ? " (cumartesi hariç)" : ""}, günde ${hrs(p.perDay)} mesaiyle` : "Bu ay kalan iş günü yok";
+/** "Cumartesi de gelirsen (1 gün × 6,5 saat)" */
+export const saturdayLabel = (w: { saturdays: number; saturdayHours: number }) => `Cumartesi de gelirsen (${w.saturdays} gün × ${hrs(w.saturdayHours)})`;
 
 /** "kalan 12 iş günü" / "kalan 2 gün" */
 export const remainingLabel = (p: { remaining: number; byWorkdays: boolean }) => `kalan ${p.remaining} ${p.byWorkdays ? "iş günü" : "gün"}`;

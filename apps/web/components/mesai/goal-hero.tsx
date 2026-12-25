@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Pencil, Target } from "lucide-react";
 import { mutate, useShortcuts } from "@/lib/store";
 import { goalProgress, money, saat } from "@mesai/core/calc";
-import { paceProjection, projection } from "@mesai/core/reports";
+import { paceLabel, paceProjection, saturdayHoursOf, saturdayLabel } from "@mesai/core/reports";
 import { DEFAULT_SHORTCUT_HOURS } from "@mesai/core/auth";
 import { MonthSummary } from "@/components/mesai/month-summary";
 import { GoalRing } from "@/components/mesai/goal-ring";
@@ -37,10 +37,10 @@ export function GoalHero({ userId, settings, entries, month, monthLabel, today }
 
   const g = goalProgress(entries, opt);
   const shortcuts = useShortcuts();
-  const pr = today ? projection(entries, opt, today) : null;
-  // Sabit mesai: ilk kısayol (yoksa 2,5 saat)
-  const step = shortcuts?.[0]?.hours ?? DEFAULT_SHORTCUT_HOURS[0];
-  const pace = today ? paceProjection(entries, opt, today, step) : null;
+  // Sabit mesai: ilk kısayol (yoksa 2,5 saat); cumartesi: en uzun kısayol ya da günlük saat
+  const shortcutHours = shortcuts?.map((x) => Number(x.hours)) ?? DEFAULT_SHORTCUT_HOURS;
+  const step = shortcutHours[0] ?? DEFAULT_SHORTCUT_HOURS[0];
+  const pace = today ? paceProjection(entries, opt, today, step, saturdayHoursOf(shortcutHours, opt)) : null;
   const cur = opt.currency;
   const burst = useRiseBurst(monthLabel, g.set && g.percent >= 100 ? 1 : 0, true);
   const ringRef = usePop<HTMLDivElement>(burst);
@@ -138,18 +138,19 @@ export function GoalHero({ userId, settings, entries, month, monthLabel, today }
         </div>
       )}
 
-      {g.set && pr && pace && (
-        <div className="grid grid-cols-2 gap-2.5">
-          <div className="r-md bg-muted px-3 py-3 text-center">
-            <p className="text-[11px] text-muted-foreground">{pace.days > 0 ? `Günde ${fmtHrs(step)} mesaiyle ay sonu` : "Ay sonu"}</p>
-            <p className="text-lg font-bold tabular-nums leading-tight">{pace.mode === "hours" ? fmtHrs(pace.hours) : money(pace.income, cur)}</p>
-            <p className={`mt-0.5 text-[11px] font-medium ${pace.onTrack ? "text-[var(--tint)]" : "text-muted-foreground"}`}>{pace.onTrack ? "Hedefin üstünde" : "Hedefin altında"}</p>
-          </div>
-          <div className="r-md bg-muted px-3 py-3 text-center">
-            <p className="text-[11px] text-muted-foreground">Kalan iş günü</p>
-            <p className="text-lg font-bold tabular-nums leading-tight">{pr.workdaysLeft} gün</p>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">{pr.calendarLeft > 0 ? `ay sonuna ${pr.calendarLeft} gün` : "ayın son günü"}</p>
-          </div>
+      {g.set && pace && (
+        <div className="r-md bg-muted px-4 py-3 text-center">
+          <p className="text-[11px] text-muted-foreground">Ay sonu tahmini</p>
+          <p className="text-lg font-bold tabular-nums leading-tight">
+            {pace.mode === "hours" ? fmtHrs(pace.hours) : money(pace.income, cur)}
+            <span className={`ml-1.5 text-[11px] font-medium ${pace.onTrack ? "text-[var(--tint)]" : "text-muted-foreground"}`}>· {pace.onTrack ? "hedefin üstünde" : "hedefin altında"}</span>
+          </p>
+          <p className="mt-0.5 text-[11px] text-muted-foreground">{paceLabel(pace)}</p>
+          {pace.withSaturday && (
+            <p className="mt-1.5 border-t border-border/60 pt-1.5 text-[11px] text-muted-foreground tabular-nums">
+              {saturdayLabel(pace.withSaturday)}: <b className={pace.withSaturday.onTrack ? "text-[var(--tint)]" : "text-foreground"}>{pace.mode === "hours" ? fmtHrs(pace.withSaturday.hours) : money(pace.withSaturday.income, cur)}</b>
+            </p>
+          )}
         </div>
       )}
 

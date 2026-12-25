@@ -13,7 +13,7 @@ import { goalProgress, hrs, levelFor, LEVELS, money, num } from "@mesai/core/cal
 import { Page } from "@/components/mesai/page";
 import { SwipeRow } from "@/components/mesai/swipe-row";
 import { LevelIcon } from "@/components/mesai/level-icon";
-import { annualLeave, change, keyOf, lastMonths, leaveByTenure, monthStats, paceProjection, payslipCheck, projection } from "@mesai/core/reports";
+import { annualLeave, change, keyOf, lastMonths, leaveByTenure, monthStats, paceLabel, paceProjection, payslipCheck, projection, saturdayHoursOf, saturdayLabel } from "@mesai/core/reports";
 import { DEFAULT_SHORTCUT_HOURS } from "@mesai/core/auth";
 import { periodMonths, periodRange, periodSummary, type Period } from "@mesai/core/period";
 import { AnimatedNumber } from "@/components/mesai/animated-number";
@@ -93,8 +93,9 @@ function ReportsView({ today, settings }: { today: Date; settings: Settings }) {
   const goal = goalProgress(monthEntries, settings);
   const pr = projection(monthEntries, settings, today);
   // Ana sayfadaki hedef kartıyla aynı: kalan iş günlerinde ilk kısayol (yoksa 2,5 saat) kadar mesaiyle ay sonu
-  const step = shortcuts?.[0]?.hours ?? DEFAULT_SHORTCUT_HOURS[0];
-  const pace = paceProjection(monthEntries, settings, today, step);
+  const shortcutHours = shortcuts?.map((x) => Number(x.hours)) ?? DEFAULT_SHORTCUT_HOURS;
+  const step = shortcutHours[0] ?? DEFAULT_SHORTCUT_HOURS[0];
+  const pace = paceProjection(monthEntries, settings, today, step, saturdayHoursOf(shortcutHours, settings));
 
   async function saveLeave() {
     const n = Math.round(Number(leaveInput));
@@ -151,13 +152,18 @@ function ReportsView({ today, settings }: { today: Date; settings: Settings }) {
               </p>
               {!pr.reached && pr.neededHours > 0 && (
                 <p className="text-muted-foreground tabular-nums">
-                  Hedef için {hrs(Math.round(pr.neededHours * 10) / 10)} mesai daha · kalan {pr.workdaysLeft} iş günü
+                  Hedef için {hrs(Math.round(pr.neededHours * 10) / 10)} mesai daha
                 </p>
               )}
-              {!pr.reached && pace.days > 0 && (
+              {!pr.reached && (
                 <p className="text-muted-foreground tabular-nums">
-                  Günde {hrs(step)} mesaiyle ay sonu {goal.mode === "hours" ? hrs(pace.hours) : money(pace.income, cur)}
-                  {" · "}<span className={pace.onTrack ? "font-semibold text-[var(--tint)]" : ""}>{pace.onTrack ? "hedefin üstünde" : "hedefin altında"}</span>
+                  {paceLabel(pace)}{pace.days > 0 && <> ay sonu {goal.mode === "hours" ? hrs(pace.hours) : money(pace.income, cur)}
+                  {" · "}<span className={pace.onTrack ? "font-semibold text-[var(--tint)]" : ""}>{pace.onTrack ? "hedefin üstünde" : "hedefin altında"}</span></>}
+                </p>
+              )}
+              {!pr.reached && pace.withSaturday && (
+                <p className="text-muted-foreground tabular-nums">
+                  {saturdayLabel(pace.withSaturday)}: <span className={pace.withSaturday.onTrack ? "font-semibold text-[var(--tint)]" : "font-semibold text-foreground"}>{goal.mode === "hours" ? hrs(pace.withSaturday.hours) : money(pace.withSaturday.income, cur)}</span>
                 </p>
               )}
             </div>

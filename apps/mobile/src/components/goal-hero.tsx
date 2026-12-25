@@ -5,7 +5,7 @@ import { format } from "date-fns/format";
 import { parseISO } from "date-fns/parseISO";
 import { errorText } from "@mesai/core/errors";
 import { parseNum } from "@mesai/core/num";
-import { paceProjection, projection } from "@mesai/core/reports";
+import { paceLabel, paceProjection, saturdayHoursOf, saturdayLabel } from "@mesai/core/reports";
 import { DEFAULT_SHORTCUT_HOURS } from "@mesai/core/auth";
 import type { Entry, Settings } from "@mesai/core/types";
 import { Pencil, Target } from "@/components/icons";
@@ -141,10 +141,10 @@ export function GoalHero({ userId, settings, entries, month, monthLabel, today }
 
   const g = goalProgress(entries, opt);
   const shortcuts = useShortcuts();
-  const pr = today ? projection(entries, opt, today) : null;
-  // Sabit mesai: ilk kısayol (yoksa 2,5 saat)
-  const step = shortcuts?.[0]?.hours ?? DEFAULT_SHORTCUT_HOURS[0];
-  const pace = today ? paceProjection(entries, opt, today, step) : null;
+  // Sabit mesai: ilk kısayol (yoksa 2,5 saat); cumartesi: en uzun kısayol ya da günlük saat
+  const shortcutHours = shortcuts?.map((x) => Number(x.hours)) ?? DEFAULT_SHORTCUT_HOURS;
+  const step = shortcutHours[0] ?? DEFAULT_SHORTCUT_HOURS[0];
+  const pace = today ? paceProjection(entries, opt, today, step, saturdayHoursOf(shortcutHours, opt)) : null;
   const cur = opt.currency;
   const burst = useRiseBurst(monthLabel, g.set && g.percent >= 100 ? 1 : 0, true);
   const ringPop = usePop(burst);
@@ -228,19 +228,20 @@ export function GoalHero({ userId, settings, entries, month, monthLabel, today }
                 style={{ fontSize: 16, lineHeight: 22, fontWeight: "700", fontVariant: ["tabular-nums"], color: c.tint }} />
             </View>
           </View>
-          {pr && pace ? (
-            <View style={{ flexDirection: "row", gap: 10 }}>
-              <Tile>
-                <Txt muted style={styles.tileLabel}>{pace.days > 0 ? `Günde ${fmtHrs(step)} mesaiyle ay sonu` : "Ay sonu"}</Txt>
-                <Txt numberOfLines={1} adjustsFontSizeToFit style={styles.tileValue}>{pace.mode === "hours" ? fmtHrs(pace.hours) : money(pace.income, cur)}</Txt>
-                <Txt style={[styles.tileLabel, { marginTop: 2, fontWeight: "500", color: pace.onTrack ? c.tint : c.mutedForeground }]}>{pace.onTrack ? "Hedefin üstünde" : "Hedefin altında"}</Txt>
-              </Tile>
-              <Tile>
-                <Txt muted style={styles.tileLabel}>Kalan iş günü</Txt>
-                <Txt style={styles.tileValue}>{pr.workdaysLeft} gün</Txt>
-                <Txt muted style={[styles.tileLabel, { marginTop: 2 }]}>{pr.calendarLeft > 0 ? `ay sonuna ${pr.calendarLeft} gün` : "ayın son günü"}</Txt>
-              </Tile>
-            </View>
+          {pace ? (
+            <Tile>
+              <Txt muted style={styles.tileLabel}>Ay sonu tahmini</Txt>
+              <Txt numberOfLines={1} adjustsFontSizeToFit style={styles.tileValue}>
+                {pace.mode === "hours" ? fmtHrs(pace.hours) : money(pace.income, cur)}
+                <Txt style={[styles.tileLabel, { fontWeight: "500", color: pace.onTrack ? c.tint : c.mutedForeground }]}>{`  · ${pace.onTrack ? "hedefin üstünde" : "hedefin altında"}`}</Txt>
+              </Txt>
+              <Txt muted style={[styles.tileLabel, { marginTop: 2 }]}>{paceLabel(pace)}</Txt>
+              {pace.withSaturday ? (
+                <Txt muted style={[styles.tileLabel, { marginTop: 6, paddingTop: 6, borderTopWidth: 1, borderTopColor: c.border, alignSelf: "stretch", fontVariant: ["tabular-nums"] }]}>
+                  {saturdayLabel(pace.withSaturday)}: <Txt style={{ fontSize: 11, fontWeight: "700", color: pace.withSaturday.onTrack ? c.tint : c.foreground }}>{pace.mode === "hours" ? fmtHrs(pace.withSaturday.hours) : money(pace.withSaturday.income, cur)}</Txt>
+                </Txt>
+              ) : null}
+            </Tile>
           ) : null}
         </>
       )}
