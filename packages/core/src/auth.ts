@@ -61,7 +61,7 @@ export const MAX_HOURLY = 100_000;
 
 /**
  * Kurulum adımının eksiği: null = devam edilebilir. Zorunlu olanlar: 2. adımda giriş/çıkış saati,
- * 3. adımda net maaş ve brüt saatlik ücret (bunlar olmadan mesai kazancı ve hedef hesaplanamaz).
+ * 3. adımda aylık maaş (saatlik ücret isteğe bağlı; boşsa maaş ÷ 225).
  */
 export function setupProblem(step: number, sched: WorkSchedule, pay: SignupPay): string | null {
   if (step === 2) {
@@ -70,9 +70,8 @@ export function setupProblem(step: number, sched: WorkSchedule, pay: SignupPay):
   }
   if (step === 3) {
     const salary = parsePositive(pay.monthly_salary), hourly = parsePositive(pay.hourly_rate);
-    if (!(salary > 0)) return "Aylık net maaşını gir.";
+    if (!(salary > 0)) return "Aylık maaşını gir.";
     if (salary > MAX_SALARY) return "Aylık maaş çok yüksek görünüyor; fazladan sıfır yazmış olabilir misin?";
-    if (!(hourly > 0)) return "Brüt saatlik ücretini gir. Bilmiyorsan maaşına göre önerilen tutarı kullanabilirsin.";
     if (hourly > MAX_HOURLY) return "Saatlik ücret çok yüksek görünüyor; fazladan sıfır yazmış olabilir misin?";
   }
   return null;

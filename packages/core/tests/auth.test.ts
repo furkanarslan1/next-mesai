@@ -89,9 +89,9 @@ describe("kurulumda zorunlu alanlar", () => {
     expect(setupProblem(2, { ...sched, work_end: "08:00" }, pay)).toMatch(/aynı olamaz/);
     expect(setupProblem(2, sched, DEFAULT_SIGNUP_PAY)).toBeNull();
   });
-  it("3. adım: net maaş ve brüt saatlik ücret, makul sınırlar", () => {
+  it("3. adım: maaş zorunlu, saatlik ücret isteğe bağlı, makul sınırlar", () => {
     expect(setupProblem(3, sched, DEFAULT_SIGNUP_PAY)).toMatch(/maaşını gir/);
-    expect(setupProblem(3, sched, { ...pay, hourly_rate: "" })).toMatch(/saatlik ücretini gir/);
+    expect(setupProblem(3, sched, { ...pay, hourly_rate: "" })).toBeNull();
     expect(setupProblem(3, sched, { ...pay, monthly_salary: "320000000" })).toMatch(/çok yüksek/);
     expect(setupProblem(3, sched, { ...pay, hourly_rate: "1834700" })).toMatch(/çok yüksek/);
     expect(setupProblem(3, sched, pay)).toBeNull();

@@ -62,16 +62,16 @@ export function PayStep({ pay, setPay, dailyHours }: StepProps & { dailyHours: n
   const line = <View style={{ height: 1, backgroundColor: alpha(c.border, 0.6) }} />;
   return (
     <>
-      <StepTitle n={3} title="Ücret ve hedef" required="Net maaşın ve brüt saatlik ücretin" />
-      <FormSection tone="muted" title="Maaş" footer="Bordrondaki net rakamları gir. Maaşa dahil mesai yoksa boş bırak; örneğin maaşın 10,5 saat mesai içeriyorsa 10,5 yaz.">
-        <NumberRow label="Aylık net maaş" suffix="₺" value={pay.monthly_salary} onChange={(v) => set("monthly_salary", v)} />
+      <StepTitle n={3} title="Ücret ve hedef" required="Aylık maaşın" />
+      <FormSection tone="muted" title="Maaş" footer="Eline geçen aylık maaşını gir. Maaşa dahil mesai yoksa boş bırak; örneğin maaşın 10,5 saat mesai içeriyorsa 10,5 yaz.">
+        <NumberRow label="Aylık maaş" suffix="₺" value={pay.monthly_salary} onChange={(v) => set("monthly_salary", v)} />
         <NumberRow label="Maaşa dahil mesai" suffix="saat" hint="Maaşın içerdiği mesai saati" value={pay.included_overtime_hours} onChange={(v) => set("included_overtime_hours", v)} />
         <SwitchRow label="Raporlu günler maaştan düşer" hint="Bordroda “Raporlu (Ücretsiz)” varsa aç" value={pay.sick_leave_unpaid} onChange={(v) => set("sick_leave_unpaid", v)} />
         <SwitchRow label="Raporlu günler mesaiden düşer" hint={`Her raporlu gün için ${hrs(dailyHours)} mesaiden düşülür`} value={pay.sick_deducts_overtime} onChange={(v) => set("sick_deducts_overtime", v)} />
       </FormSection>
       <FormSection tone="muted" title="Mesai ücreti">
-        <NumberRow label="Brüt saatlik ücret (%100)" suffix="₺" hint="Bordrodaki “Ek. Mes. %100” ücreti; mesai kazancın nete çevrilir" value={pay.hourly_rate} onChange={(v) => set("hourly_rate", v)} />
-        <HourlySuggestion salary={pay.monthly_salary} hourly={pay.hourly_rate} onUse={(v) => set("hourly_rate", v)} />
+        <NumberRow label="Saatlik ücret (%100)" suffix="₺" hint="İsteğe bağlı. Boş bırakırsan maaş ÷ 225 kullanılır" value={pay.hourly_rate} onChange={(v) => set("hourly_rate", v)} />
+        <HourlySuggestion salary={pay.monthly_salary} hourly={pay.hourly_rate} />
         <PercentRow label="Hafta içi mesai" value={pay.weekday_percent} onChange={(v) => set("weekday_percent", v)} />
         <PercentRow label="Pazar mesaisi" value={pay.sunday_percent} onChange={(v) => set("sunday_percent", v)} />
         <PercentRow label="Resmi tatil mesaisi" value={pay.holiday_percent} onChange={(v) => set("holiday_percent", v)} />
