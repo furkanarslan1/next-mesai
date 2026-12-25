@@ -8,12 +8,13 @@ import { tr } from "date-fns/locale";
 import { AlertTriangle, ArrowDownRight, ArrowUpRight, Check, FileText, Minus, Plus, Table2 } from "lucide-react";
 import { toast } from "sonner";
 import { useToday } from "@/lib/now";
-import { mutate, useEntriesMap, usePayslips, useProfile, useSettings, useTotalHours } from "@/lib/store";
+import { mutate, useEntriesMap, usePayslips, useProfile, useSettings, useShortcuts, useTotalHours } from "@/lib/store";
 import { goalProgress, hrs, levelFor, LEVELS, money, num } from "@mesai/core/calc";
 import { Page } from "@/components/mesai/page";
 import { SwipeRow } from "@/components/mesai/swipe-row";
 import { LevelIcon } from "@/components/mesai/level-icon";
-import { annualLeave, change, keyOf, lastMonths, leaveByTenure, monthStats, payslipCheck, projection, remainingLabel } from "@mesai/core/reports";
+import { annualLeave, change, keyOf, lastMonths, leaveByTenure, monthStats, paceProjection, payslipCheck, projection } from "@mesai/core/reports";
+import { DEFAULT_SHORTCUT_HOURS } from "@mesai/core/auth";
 import { periodMonths, periodRange, periodSummary, type Period } from "@mesai/core/period";
 import { AnimatedNumber } from "@/components/mesai/animated-number";
 import { BADGES, earnedBadges, streaks } from "@mesai/core/badges";
@@ -48,6 +49,7 @@ function ReportsView({ today, settings }: { today: Date; settings: Settings }) {
   const userId = profile?.id ?? "";
   const payslips = usePayslips();
   const totalHours = useTotalHours() ?? 0;
+  const shortcuts = useShortcuts();
   const cur = settings.currency;
   const [metric, setMetric] = useState<"hours" | "income">("hours");
   const [period, setPeriod] = useState<Period>("month");
@@ -90,6 +92,9 @@ function ReportsView({ today, settings }: { today: Date; settings: Settings }) {
   const monthEntries = byMonth[keyOf(today)] ?? [];
   const goal = goalProgress(monthEntries, settings);
   const pr = projection(monthEntries, settings, today);
+  // Ana sayfadaki hedef kartıyla aynı: kalan iş günlerinde ilk kısayol (yoksa 2,5 saat) kadar mesaiyle ay sonu
+  const step = shortcuts?.[0]?.hours ?? DEFAULT_SHORTCUT_HOURS[0];
+  const pace = paceProjection(monthEntries, settings, today, step);
 
   async function saveLeave() {
     const n = Math.round(Number(leaveInput));
@@ -146,7 +151,13 @@ function ReportsView({ today, settings }: { today: Date; settings: Settings }) {
               </p>
               {!pr.reached && pr.neededHours > 0 && (
                 <p className="text-muted-foreground tabular-nums">
-                  Hedef için {hrs(Math.round(pr.neededHours * 10) / 10)} mesai daha{pr.remaining > 0 ? `, günde ~${hrs(Math.round(pr.perDay * 10) / 10)} (${remainingLabel(pr)})` : ""}
+                  Hedef için {hrs(Math.round(pr.neededHours * 10) / 10)} mesai daha · kalan {pr.workdaysLeft} iş günü
+                </p>
+              )}
+              {!pr.reached && pace.days > 0 && (
+                <p className="text-muted-foreground tabular-nums">
+                  Günde {hrs(step)} mesaiyle ay sonu {goal.mode === "hours" ? hrs(pace.hours) : money(pace.income, cur)}
+                  {" · "}<span className={pace.onTrack ? "font-semibold text-[var(--tint)]" : ""}>{pace.onTrack ? "hedefin üstünde" : "hedefin altında"}</span>
                 </p>
               )}
             </div>
