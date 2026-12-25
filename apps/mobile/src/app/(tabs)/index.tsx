@@ -17,7 +17,6 @@ import { Platform, Pressable, RefreshControl, ScrollView, View } from "react-nat
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CalendarGrid } from "@/components/calendar-grid";
 import { Celebrate, usePop, useRiseBurst } from "@/components/celebrate";
-import { AnimatedNumber } from "@/components/animated-number";
 import { confirm, Dialog } from "@/components/dialog";
 import { FormRow, FormSection, NumberRow, Segmented, SwitchRow } from "@/components/form";
 import { GoalHero, MonthSummary } from "@/components/goal-hero";
@@ -25,6 +24,7 @@ import { LevelIcon } from "@/components/level-icon";
 import { Onboarding } from "@/components/onboarding";
 import { ReminderCard } from "@/components/reminder-card";
 import { PayNudge } from "@/components/pay-nudge";
+import { OvertimeCard } from "@/components/overtime-card";
 import { useTabRise } from "@/components/tab-rise";
 import Reanimated from "react-native-reanimated";
 import { PageStack, Sheet } from "@/components/sheet";
@@ -41,6 +41,9 @@ import { haptic } from "@/lib/haptics";
 import { useToday } from "@/lib/now";
 import { monthKey, mutate, useMonthEntries, useProfile, useSettings, useShortcuts, useTotalHours } from "@/lib/store";
 import { alpha, radius, space, useColors } from "@/theme";
+
+/** "aralık" → "Aralık" */
+const cap = (t: string) => t.charAt(0).toLocaleUpperCase("tr-TR") + t.slice(1);
 
 const STATUS: EntryType[] = ["paid_leave", "unpaid_leave", "sick", "absent", "holiday"];
 const STATUS_HINT: Record<string, string> = {
@@ -112,7 +115,6 @@ export default function Home() {
   const workEntry = todays.find((e) => isWork(e) && Number(e.hours) > 0);
   const dayLabel = format(parseISO(date), "d MMMM", { locale: tr });
   const todayHours = todays.filter(isWork).reduce((a, e) => a + Number(e.hours), 0);
-  const monthHours = entries.filter(isWork).reduce((a, e) => a + Number(e.hours), 0);
   const isToday = date === todayStr;
 
   function add(type: EntryType, hours: number, start?: string | null, end?: string | null, undo = false, shortcutId?: string) {
@@ -210,13 +212,6 @@ export default function Home() {
     );
   };
 
-  const smallCard = (label: string, value: number) => (
-    <Card size="lg" style={{ flex: 1, paddingVertical: 12, paddingHorizontal: 12, alignItems: "center" }}>
-      <Txt muted style={{ fontSize: 12, lineHeight: 16, textAlign: "center" }}>{label}</Txt>
-      <AnimatedNumber value={value} format={hrs} style={{ fontSize: 20, lineHeight: 28, fontWeight: "700" }} />
-    </Card>
-  );
-
   return (
     <PageStack>
       <Reanimated.View style={[{ flex: 1 }, rise]}>
@@ -296,14 +291,12 @@ export default function Home() {
           <Skeleton style={{ minHeight: 248 }} />
         )}
 
-        <View style={{ flexDirection: "row", gap: 12 }}>
-          {smallCard(isToday ? "Bugünün mesaisi" : `${dayLabel} mesaisi`, todayHours)}
-          {/* Dokununca Raporlar → Özet (hafta / ay / yıl dökümü) */}
-          <Pressable onPress={() => { haptic(); router.navigate("/reports"); }} accessibilityRole="button" accessibilityLabel="Mesai özetini aç"
-            style={({ pressed }) => ({ flex: 1, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
-            {smallCard(`${format(parseISO(date), "LLLL", { locale: tr })} toplamı`, monthHours)}
-          </Pressable>
-        </View>
+        {settings && realEntries ? (
+          <OvertimeCard entries={entries} settings={settings} dayHours={todayHours}
+            monthLabel={cap(format(parseISO(date), "LLLL", { locale: tr }))} dayLabel={isToday ? "Bugün" : dayLabel} />
+        ) : (
+          <Skeleton style={{ minHeight: 176 }} />
+        )}
 
         {/* Mesai kısayolları */}
         <View style={{ gap: 8 }}>

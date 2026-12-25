@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import { Animated, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Skeleton } from "@/components/skeleton";
-import { GrossNetDialog } from "@/components/gross-net";
 import { FormSection, NumberRow, PercentRow, Segmented, SwitchRow } from "@/components/form";
 import { HourlySuggestion } from "@/components/hourly-suggestion";
 import { toast } from "@/components/toast";
@@ -51,7 +50,6 @@ function PayForm({ settings }: { settings: Settings }) {
   const [f, setF] = useState<Form>(() => toForm(settings));
   const [busy, setBusy] = useState(false);
   const [fixedOpen, setFixedOpen] = useState(false);
-  const [grossOpen, setGrossOpen] = useState(false);
   const n = (v: string) => Math.max(0, parseNum(v) || 0);
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((cur) => ({ ...cur, [k]: v }));
 
@@ -113,11 +111,6 @@ function PayForm({ settings }: { settings: Settings }) {
     <Screen title="Ücret ve hedef" back={back} overlay={overlay}>
       <FormSection title="Maaş" footer="Eline geçen aylık maaşın. Maaşa dahil mesai yoksa boş bırak; örneğin maaşın 10,5 saat mesai içeriyorsa 10,5 yaz.">
         <NumberRow label="Aylık maaş" suffix="₺" value={f.monthly_salary} onChange={(v) => set("monthly_salary", v)} />
-        <Pressable onPress={() => { haptic(); setGrossOpen(true); }} accessibilityRole="button"
-          style={{ minHeight: 52, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16 }}>
-          <Txt style={{ fontSize: 15, fontWeight: "500", color: c.tint }}>Brütten nete hesapla</Txt>
-          <Txt muted style={{ fontSize: 17 }}>›</Txt>
-        </Pressable>
         <NumberRow label="Maaş günü" hint="Ayın kaçında yatıyor; 1–15 arasıysa bu ayın giderleri geçen ayın maaşından düşer" placeholder="Örn. 15"
           value={f.payday} onChange={(v) => set("payday", v.replace(/[^0-9]/g, "").slice(0, 2))} />
         <NumberRow label="Maaşa dahil mesai" suffix="saat" hint="Maaşın içerdiği mesai saati"
@@ -180,8 +173,6 @@ function PayForm({ settings }: { settings: Settings }) {
         </Txt>
         <Txt muted style={{ fontSize: 12, lineHeight: 16 }}>Mesai ücreti = saat × saatlik ücret × oran. Hesaplamalar bilgi amaçlıdır; resmi bordron esastır.</Txt>
       </Card>
-      <GrossNetDialog open={grossOpen} onClose={() => setGrossOpen(false)} today={today}
-        onApply={(net) => { set("monthly_salary", String(net).replace(".", ",")); toast.success("Net maaş yazıldı, kaydetmeyi unutma"); }} />
     </Screen>
   );
 }

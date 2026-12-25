@@ -5,7 +5,6 @@ import { parseNum } from "@mesai/core/num";
 import { errorText } from "@mesai/core/errors";
 import { useEffect, useOptimistic, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { tr } from "date-fns/locale";
 import { toast } from "sonner";
@@ -34,12 +33,15 @@ import { NextBridge } from "@/components/mesai/bridges-card";
 import { nextBridge } from "@mesai/core/bridges";
 import { Onboarding } from "@/components/mesai/onboarding";
 import { PayNudge } from "@/components/mesai/pay-nudge";
-import { AnimatedNumber } from "@/components/mesai/animated-number";
+import { OvertimeCard } from "@/components/mesai/overtime-card";
 import { haptic } from "@/lib/haptics";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
+/** "aralık" → "Aralık" */
+const cap = (t: string) => t.charAt(0).toLocaleUpperCase("tr-TR") + t.slice(1);
 
 const STATUS: EntryType[] = ["paid_leave", "unpaid_leave", "sick", "absent", "holiday"];
 const STATUS_META: Record<string, { hint: string }> = {
@@ -149,7 +151,6 @@ function HomeView({ today }: { today: Date }) {
     setConfirm({ title: "Mesai geri alınsın mı?", desc: `${dayLabel} gününün ${hrs(Number(e.hours))} mesai kaydı silinecek.`, yes: "Evet, geri al", run: () => remove(e) });
   }
   const todayHours = todays.filter(isWork).reduce((a, e) => a + Number(e.hours), 0);
-  const monthHours = entries.filter(isWork).reduce((a, e) => a + Number(e.hours), 0);
 
   return (
     <Page
@@ -208,19 +209,12 @@ function HomeView({ today }: { today: Date }) {
         <div className="glass min-h-[15.5rem] w-full animate-pulse" aria-busy />
       )}
 
-      <div className="grid grid-cols-2 gap-3">
-        <Card size="sm" className="r-lg"><CardContent className="text-center">
-          <p className="text-xs text-muted-foreground">{date === todayStr ? "Bugünün mesaisi" : `${dayLabel} mesaisi`}</p>
-          <AnimatedNumber value={todayHours} format={hrs} className="block text-xl font-bold" />
-        </CardContent></Card>
-        {/* Dokununca Raporlar → Özet (hafta / ay / yıl dökümü) */}
-        <Link href="/reports" transitionTypes={["nav-forward"]} aria-label="Mesai özetini aç" className="block transition active:scale-[0.97]">
-          <Card size="sm" className="r-lg h-full"><CardContent className="text-center">
-            <p className="text-xs text-muted-foreground">{format(parseISO(date), "LLLL", { locale: tr })} toplamı</p>
-            <AnimatedNumber value={monthHours} format={hrs} className="block text-xl font-bold" />
-          </CardContent></Card>
-        </Link>
-      </div>
+      {settings && realEntries ? (
+        <OvertimeCard entries={entries} settings={settings} dayHours={todayHours}
+          monthLabel={cap(format(parseISO(date), "LLLL", { locale: tr }))} dayLabel={date === todayStr ? "Bugün" : dayLabel} />
+      ) : (
+        <div className="glass min-h-[11rem] w-full animate-pulse" aria-busy />
+      )}
 
       <section className="space-y-2">
         {/* Başlık ne yapılacağını söyler: bazı kullanıcılar kısayolların mesai eklediğini anlamıyordu */}
