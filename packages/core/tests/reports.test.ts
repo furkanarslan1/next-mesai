@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { annualLeave, change, keyOf, lastMonths, leaveByTenure, monthStats, payslipCheck, projection, remainingLabel } from "../src/reports";
+import { annualLeave, change, keyOf, lastMonths, leaveByTenure, monthStats, paceProjection, payslipCheck, projection, remainingLabel } from "../src/reports";
 import { SETTINGS as S, day, entry as E } from "./helpers";
 // Bu dosya mesai mekaniğini (dahil saat, rapor düşümü, oranlar) brüt tutarlarla ölçer: vergi "brüt = net" sayılır.
 // Gerçek brüt → net çevrimi tests/net-overtime.test.ts'te.
@@ -141,5 +141,16 @@ describe("bordro kontrolü (ayrıntılı)", () => {
   });
   it("girilmeyen isteğe bağlı alanlar karşılaştırılmaz", () => {
     expect(payslipCheck(slip(), ents, R).rows.map((r) => r.key)).toEqual(["hours", "amount"]);
+  });
+});
+
+describe("paceProjection: kalan iş günlerinde sabit mesaiyle ay sonu", () => {
+  it("41.281 maaş, 25 Aralık'ta 13 saat (10,5 dahil), kalan 4 iş günü 2,5 saat", () => {
+    const s = { ...S, monthly_salary: 41281, base_hourly_rate: null, hourly_rate: 0, weekday_percent: 150, included_overtime_hours: 10.5, monthly_goal_amount: 60000, goal_mode: "amount" as const, saturday_off: true };
+    const ents = [E("2026-12-24", "overtime", 10.5), E("2026-12-25", "overtime", 2.5)];
+    const p = paceProjection(ents, s, day("2026-12-25"), 2.5);
+    expect(p.days).toBe(4); // 28-31 Aralık
+    expect(p.income).toBeCloseTo(41281 + 12.5 * 275.205, 1);
+    expect(p.onTrack).toBe(false);
   });
 });
