@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { annualLeave, change, keyOf, lastMonths, leaveByTenure, monthStats, paceProjection, payslipCheck, projection, remainingLabel } from "../src/reports";
+import { annualLeave, change, keyOf, lastMonths, leaveByTenure, monthStats, paceProjection, payslipCheck, projection, remainingLabel, saturdayHoursOf } from "../src/reports";
 import { SETTINGS as S, day, entry as E } from "./helpers";
 // Bu dosya mesai mekaniğini (dahil saat, rapor düşümü, oranlar) brüt tutarlarla ölçer: vergi "brüt = net" sayılır.
 // Gerçek brüt → net çevrimi tests/net-overtime.test.ts'te.
@@ -152,5 +152,19 @@ describe("paceProjection: kalan iş günlerinde sabit mesaiyle ay sonu", () => {
     expect(p.days).toBe(4); // 28-31 Aralık
     expect(p.income).toBeCloseTo(41281 + 12.5 * 275.205, 1);
     expect(p.onTrack).toBe(false);
+    expect(p.withSaturday).toBeNull();
+    const w = paceProjection(ents, s, day("2026-12-25"), 2.5, 6.5);
+    expect(w.withSaturday?.saturdays).toBe(1); // 26 Aralık
+    expect(w.withSaturday?.income).toBeCloseTo(41281 + (12.5 + 6.5) * 275.205, 1);
+  });
+  it("cumartesi iş günüyse cumartesi satırı yok", () => {
+    const p = paceProjection([], { ...S, saturday_off: false }, day("2026-12-25"), 2.5, 6.5);
+    expect([p.saturdayOff, p.withSaturday]).toEqual([false, null]);
+  });
+  it("cumartesi saati: en uzun kısayol, yoksa günlük saat", () => {
+    expect(saturdayHoursOf([2.5, 6.5], S)).toBe(6.5);
+    expect(saturdayHoursOf([2.5, 7, 3], S)).toBe(7);
+    expect(saturdayHoursOf([2.5], { ...S, daily_hours: 7.5 })).toBe(7.5);
+    expect(saturdayHoursOf([], { ...S, daily_hours: 0 })).toBe(8);
   });
 });

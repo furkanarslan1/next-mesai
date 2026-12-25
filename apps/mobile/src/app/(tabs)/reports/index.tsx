@@ -2,7 +2,7 @@ import { BADGES, earnedBadges, streaks } from "@mesai/core/badges";
 import { goalProgress, hrs, levelFor, LEVELS, money, num } from "@mesai/core/calc";
 import { toCSV } from "@mesai/core/csv";
 import { errorText } from "@mesai/core/errors";
-import { annualLeave, change, keyOf, lastMonths, leaveByTenure, monthStats, paceProjection, payslipCheck, projection } from "@mesai/core/reports";
+import { annualLeave, change, keyOf, lastMonths, leaveByTenure, monthStats, paceLabel, paceProjection, payslipCheck, projection, saturdayHoursOf, saturdayLabel } from "@mesai/core/reports";
 import { DEFAULT_SHORTCUT_HOURS } from "@mesai/core/auth";
 import { periodMonths, periodRange, periodSummary, type Period } from "@mesai/core/period";
 import type { Payslip, Settings } from "@mesai/core/types";
@@ -112,8 +112,9 @@ function ReportsView({ settings }: { settings: Settings }) {
   const goal = goalProgress(monthEntries, settings);
   const pr = projection(monthEntries, settings, today);
   // Ana sayfadaki hedef kartıyla aynı: kalan iş günlerinde ilk kısayol (yoksa 2,5 saat) kadar mesaiyle ay sonu
-  const step = shortcuts?.[0]?.hours ?? DEFAULT_SHORTCUT_HOURS[0];
-  const pace = paceProjection(monthEntries, settings, today, step);
+  const shortcutHours = shortcuts?.map((x) => Number(x.hours)) ?? DEFAULT_SHORTCUT_HOURS;
+  const step = shortcutHours[0] ?? DEFAULT_SHORTCUT_HOURS[0];
+  const pace = paceProjection(monthEntries, settings, today, step, saturdayHoursOf(shortcutHours, settings));
   const okColor = "#009966";
 
   async function saveLeave() {
@@ -198,13 +199,17 @@ function ReportsView({ settings }: { settings: Settings }) {
               </Txt>
               {!pr.reached && pr.neededHours > 0 ? (
                 <Txt muted style={{ fontSize: 14, lineHeight: 20, fontVariant: ["tabular-nums"] }}>
-                  Hedef için {hrs(Math.round(pr.neededHours * 10) / 10)} mesai daha · kalan {pr.workdaysLeft} iş günü
+                  Hedef için {hrs(Math.round(pr.neededHours * 10) / 10)} mesai daha
                 </Txt>
               ) : null}
-              {!pr.reached && pace.days > 0 ? (
+              {!pr.reached ? (
                 <Txt muted style={{ fontSize: 14, lineHeight: 20, fontVariant: ["tabular-nums"] }}>
-                  Günde {hrs(step)} mesaiyle ay sonu {goal.mode === "hours" ? hrs(pace.hours) : money(pace.income, cur)}
-                  {" · "}<Txt style={{ fontSize: 14, fontWeight: pace.onTrack ? "600" : "400", color: pace.onTrack ? c.tint : c.mutedForeground }}>{pace.onTrack ? "hedefin üstünde" : "hedefin altında"}</Txt>
+                  {paceLabel(pace)}{pace.days > 0 ? <>{` ay sonu ${goal.mode === "hours" ? hrs(pace.hours) : money(pace.income, cur)} · `}<Txt style={{ fontSize: 14, fontWeight: pace.onTrack ? "600" : "400", color: pace.onTrack ? c.tint : c.mutedForeground }}>{pace.onTrack ? "hedefin üstünde" : "hedefin altında"}</Txt></> : null}
+                </Txt>
+              ) : null}
+              {!pr.reached && pace.withSaturday ? (
+                <Txt muted style={{ fontSize: 14, lineHeight: 20, fontVariant: ["tabular-nums"] }}>
+                  {saturdayLabel(pace.withSaturday)}: <Txt style={{ fontSize: 14, fontWeight: "600", color: pace.withSaturday.onTrack ? c.tint : c.foreground }}>{goal.mode === "hours" ? hrs(pace.withSaturday.hours) : money(pace.withSaturday.income, cur)}</Txt>
                 </Txt>
               ) : null}
             </View>
